@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingmiaoai.com/aib/schemas/task-dag.schema.json",
+  "title": "AIB Task DAG",
+  "type": "object",
+  "required": [
+    "contract",
+    "tasksRef",
+    "featureRef",
+    "contractVersion",
+    "sourceRefs",
+    "statusAuthority",
+    "createdAt",
+    "tasks"
+  ],
+  "properties": {
+    "contract": {
+      "const": "dev-tasks/v1"
+    },
+    "tasksRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "featureRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contractVersion": {
+      "const": "dev-tasks/v1"
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "statusAuthority": {
+      "const": "Plane / Agent-OS"
+    },
+    "createdAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "taskRef",
+          "result",
+          "dependsOn",
+          "risk",
+          "acceptanceRef",
+          "executionMode",
+          "status"
+        ],
+        "properties": {
+          "taskRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "risk": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "acceptanceRef": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "executionMode": {
+            "enum": [
+              "native",
+              "parallel",
+              "delegated",
+              "human-gated"
+            ]
+          },
+          "status": {
+            "enum": [
+              "NOT_RUN",
+              "BLOCKED",
+              "PASS",
+              "FAIL",
+              "SKIPPED"
+            ]
+          },
+          "planeRef": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "interfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "verification": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "evidenceRef": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "notes": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "object",
+            "required": [
+              "depth",
+              "profileCoverage"
+            ],
+            "properties": {
+              "depth": {
+                "enum": [
+                  "light",
+                  "standard",
+                  "deep"
+                ]
+              },
+              "profileCoverage": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "acceptanceRef",
+                    "targetProfile"
+                  ],
+                  "properties": {
+                    "acceptanceRef": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "targetProfile": {
+                      "enum": [
+                        "pc",
+                        "mobile-web",
+                        "wechat-mini-program",
+                        "dingtalk-mini-program"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "uniqueItems": true
+              },
+              "writePaths": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "readPaths": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "protectedPaths": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "consumes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "produces": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "riskRationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reviewGate": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gate": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "reason"
+                ],
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "approval": {
+            "type": "object",
+            "required": [
+              "scope",
+              "approvedBy",
+              "approvedAt",
+              "featureSpecDigest",
+              "taskPlanDigest",
+              "candidate",
+              "authorityRef"
+            ],
+            "properties": {
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approvedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approvedAt": {
+                "type": "string",
+                "minLength": 1
+              },
+              "featureSpecDigest": {
+                "type": "string",
+                "minLength": 1
+              },
+              "taskPlanDigest": {
+                "type": "string",
+                "minLength": 1
+              },
+              "candidate": {
+                "type": "string",
+                "minLength": 1
+              },
+              "authorityRef": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expiresAt": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "planning": {
+      "type": "object",
+      "required": [
+        "version",
+        "retired"
+      ],
+      "properties": {
+        "version": {
+          "const": "task-planning/v1"
+        },
+        "retired": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "taskRef",
+              "reason",
+              "replacedBy"
+            ],
+            "properties": {
+              "taskRef": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "replacedBy": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

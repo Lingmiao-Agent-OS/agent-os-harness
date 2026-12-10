@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aib.local/contracts/component/component-lifecycle/v1",
+  "title": "AIB component lifecycle receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "operationId",
+    "componentId",
+    "owner",
+    "scope",
+    "operation",
+    "operationStatus",
+    "verificationStatus",
+    "observedAt",
+    "source",
+    "candidate",
+    "before",
+    "after",
+    "rollback",
+    "concurrency",
+    "evidenceIds"
+  ],
+  "properties": {
+    "contract": {
+      "const": "aib/component-lifecycle/v1"
+    },
+    "operationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "componentId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,95}$"
+    },
+    "owner": {
+      "const": "harness"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "host",
+            "project",
+            "user",
+            "plugin"
+          ]
+        },
+        "projectRoot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "worktree": {
+          "type": "string",
+          "minLength": 1
+        },
+        "host": {
+          "enum": [
+            "claude",
+            "codex",
+            "cursor",
+            "none"
+          ]
+        }
+      }
+    },
+    "operation": {
+      "enum": [
+        "inspect",
+        "install",
+        "upgrade",
+        "repair",
+        "restore",
+        "rollback",
+        "remove"
+      ]
+    },
+    "operationStatus": {
+      "enum": [
+        "PLANNED",
+        "RUNNING",
+        "SUCCEEDED",
+        "FAILED",
+        "INTERRUPTED",
+        "NOT_RUN",
+        "BLOCKED"
+      ]
+    },
+    "verificationStatus": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "SKIPPED",
+        "NOT_RUN",
+        "BLOCKED"
+      ]
+    },
+    "observedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "bundled",
+            "marketplace",
+            "registry",
+            "local",
+            "host",
+            "unknown"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifactDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "channel",
+        "artifactDigest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "channel": {
+          "enum": [
+            "preview",
+            "stable",
+            "unknown"
+          ]
+        },
+        "artifactDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compatibility": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "before": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifactDigest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "loaded": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "after": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifactDigest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "loaded": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supported",
+        "attempted",
+        "verificationStatus"
+      ],
+      "properties": {
+        "supported": {
+          "type": "boolean"
+        },
+        "attempted": {
+          "type": "boolean"
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verificationStatus": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "SKIPPED",
+            "NOT_RUN",
+            "BLOCKED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "concurrency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idempotencyKey"
+      ],
+      "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expectedDigest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "observedDigest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "lock": {
+          "enum": [
+            "acquired",
+            "held",
+            "not-required",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "evidenceIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "restartRequired": {
+      "type": "boolean"
+    },
+    "oldSessionBlocked": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "unsupportedReason": {
+      "type": "string"
+    }
+  }
+}

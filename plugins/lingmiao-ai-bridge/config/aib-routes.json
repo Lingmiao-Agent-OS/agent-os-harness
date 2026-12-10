@@ -1,0 +1,1245 @@
+{
+  "version": "3.0",
+  "authority": "ADR-0005 + ADR-0006 + protocols/decision-tree.md",
+  "entrypoints": {
+    "aib:go": {
+      "kind": "router",
+      "command": "/aib:go",
+      "description": "识别目标、范围、风险和当前状态，选择一个用户目标入口",
+      "does_not_execute": true,
+      "status_file_allowlist": [
+        ".aib-runtime/checkpoint.json",
+        ".aib-runtime/project-context.json",
+        ".aib-runtime/handoff/index.json"
+      ],
+      "statusSignalVocabulary": {
+        "runtime": {
+          "checkpoint": ".aib-runtime/checkpoint.json",
+          "projectContext": ".aib-runtime/project-context.json",
+          "handoff": ".aib-runtime/handoff/index.json"
+        },
+        "referenced": {
+          "task": "explicit taskRef or checkpoint/handoff pointer",
+          "bug": "explicit bugRef or checkpoint/handoff pointer",
+          "feature": "explicit featureRef or checkpoint/handoff pointer",
+          "docs": "explicit docsImpact/documentRef or project-context pointer",
+          "evidence": "explicit evidenceRef or checkpoint/handoff pointer",
+          "review": "explicit reviewRef or checkpoint/handoff pointer",
+          "release": "explicit releaseRef or delivery pointer",
+          "failure": "explicit failed/blocked status in a checkpoint, handoff, or supplied evidence",
+          "artifact": "current request or explicit artifact reference",
+          "recover": "explicit recovery request or handoff pointer",
+          "brownfield": "explicit brownfield/project-context signal"
+        },
+        "allowed": [
+          "checkpoint",
+          "task",
+          "bug",
+          "project-context",
+          "brownfield",
+          "handoff",
+          "docs",
+          "evidence",
+          "review",
+          "release",
+          "feature",
+          "failure",
+          "recover",
+          "artifact",
+          "none"
+        ],
+        "policy": {
+          "precedence": [
+            "explicit-entry",
+            "recover",
+            "handoff",
+            "checkpoint",
+            "project-context",
+            "current-request"
+          ],
+          "missingOrInvalid": "ignore-signal-and-fallback",
+          "stale": "do-not-continue; route-to-owning-skill",
+          "unscoped": "do-not-scan; require-explicit-reference-or-menu",
+          "recoveredHandoff": "review-required; revalidate-by-owning-skill"
+        }
+      }
+    },
+    "aib:handoff": {
+      "kind": "handoff",
+      "command": "/aib:handoff",
+      "recover_alias": "--recover",
+      "script": "scripts/handoff.mjs",
+      "scriptRoot": "plugin",
+      "recovery": {
+        "selectors": [
+          "--session",
+          "--log",
+          "--host"
+        ],
+        "candidateSources": [
+          "host-jsonl",
+          "host-equivalent-log",
+          "aib-runtime-references"
+        ],
+        "evidenceLevels": [
+          "confirmed",
+          "inferred",
+          "unknown"
+        ],
+        "projectIsolation": "required",
+        "rawLogs": "read-only",
+        "checkpointPointer": "preserve-existing; initialize-empty-by-compare-and-swap",
+        "version": "aib-session-recovery/v2",
+        "list": "--list",
+        "hostModes": [
+          "claude",
+          "codex",
+          "cursor",
+          "all"
+        ],
+        "resume": "review-required",
+        "binding": [
+          "projectRoot",
+          "worktreeId",
+          "head",
+          "branch"
+        ],
+        "sourceDigest": "sha256-full-read",
+        "replay": "same-source-session-binding-purpose; verify-retained-report",
+        "cursorNativeDatabase": "NOT_RUN"
+      }
+    },
+    "aib:doctor": {
+      "kind": "maintenance",
+      "command": "/aib:doctor",
+      "script": "scripts/doctor.mjs",
+      "scriptRoot": "plugin"
+    }
+  },
+  "menu": [
+    {
+      "id": "continue",
+      "label": "继续当前任务",
+      "route": "dev-build",
+      "signals": [
+        "checkpoint",
+        "task"
+      ],
+      "stateRouting": {
+        "build": "dev-build",
+        "verify": "dev-verify",
+        "review": "dev-review",
+        "ship": "dev-ship",
+        "unknown": "aib:handoff"
+      }
+    },
+    {
+      "id": "feature",
+      "label": "新增或修改功能",
+      "route": "dev-refine",
+      "signals": [
+        "feature"
+      ]
+    },
+    {
+      "id": "bug",
+      "label": "修复报错或 Bug",
+      "route": "dev-debug",
+      "signals": [
+        "bug",
+        "failure"
+      ]
+    },
+    {
+      "id": "understand",
+      "label": "了解项目或整理文档",
+      "route": "dev-doc",
+      "signals": [
+        "brownfield",
+        "docs"
+      ]
+    },
+    {
+      "id": "verify",
+      "label": "测试、验收或发布",
+      "route": "dev-verify",
+      "signals": [
+        "evidence",
+        "release"
+      ],
+      "stateRouting": {
+        "noEvidence": "dev-verify",
+        "evidenceReadyNoCurrentReview": "dev-review",
+        "reviewPassOrApprovedWaived": "dev-ship"
+      },
+      "routingEvidence": [
+        "no-evidence",
+        "evidence-ready-no-current-review",
+        "review-pass-or-approved-waived"
+      ]
+    },
+    {
+      "id": "recover",
+      "label": "恢复上一次会话",
+      "route": "aib:handoff",
+      "signals": [
+        "handoff",
+        "recover"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "dev-discover",
+      "intent": "从想法、会议纪要、调研或既有项目主动发现真实需求，检验价值与假设并自适应澄清",
+      "aliases": [
+        "discovery",
+        "research",
+        "需求探索",
+        "brainstorming",
+        "brainstorm",
+        "头脑风暴",
+        "设计讨论",
+        "苏格拉底式探索",
+        "想法压力测试"
+      ],
+      "risk": "low",
+      "inputs": [
+        "natural-language",
+        "meeting-notes",
+        "research",
+        "existing-project",
+        "existing-prototype",
+        "discovery-record",
+        "research-report"
+      ],
+      "outputs": [
+        "discovery-record",
+        "open-questions",
+        "brainstorm-design"
+      ],
+      "next": [
+        "dev-prototype",
+        "dev-blueprint",
+        "dev-doc",
+        "dev-refine"
+      ],
+      "modes": [
+        "discovery",
+        "brainstorm"
+      ],
+      "interaction": {
+        "askTool": "AskUserQuestion",
+        "oneQuestionPerTurn": true,
+        "options": "2-4",
+        "recommendedLabelSuffix": "(推荐)",
+        "freeInput": "Other",
+        "strategySelection": "adaptive",
+        "strategies": [
+          "quick",
+          "socratic",
+          "brainstorm",
+          "research"
+        ],
+        "openQuestionPolicy": "open-ended-before-choice",
+        "structuredToolPolicy": "native-or-verified-equivalent; blocked-if-required-and-unavailable",
+        "handoffOutcomes": [
+          "ready",
+          "blocked",
+          "deferred",
+          "rejected"
+        ],
+        "visualCompanion": "skills/dev-discover/visual-companion",
+        "visualCompanionPolicy": "cross-strategy-opt-in",
+        "protocol": "protocols/requirement-clarification.md"
+      },
+      "runtimeContracts": {
+        "scripts": [
+          "skills/dev-discover/scripts/discovery-run.mjs"
+        ],
+        "schemas": [],
+        "verificationBoundary": "machine contracts; host execution requires separate evidence"
+      },
+      "researchModes": [
+        "draft",
+        "process",
+        "run",
+        "codebase",
+        "refresh",
+        "deepen"
+      ]
+    },
+    {
+      "name": "dev-prototype",
+      "intent": "建立或接入高保真原型、页面状态和交互基线",
+      "aliases": [
+        "prototype",
+        "原型",
+        "高保真",
+        "界面探索",
+        "产品原型",
+        "产品级原型",
+        "状态原型"
+      ],
+      "risk": "medium",
+      "inputs": [
+        "discovery-record",
+        "existing-prototype",
+        "repository",
+        "project-context",
+        "design-tokens"
+      ],
+      "outputs": [
+        "prototype-baseline",
+        "visual-contract"
+      ],
+      "next": [
+        "dev-blueprint",
+        "artifact-draw",
+        "artifact-diag",
+        "dev-refine",
+        "dev-discover"
+      ],
+      "modes": [
+        "product",
+        "surface",
+        "logic"
+      ],
+      "scopeModes": {
+        "product": "bounded end-to-end journey; multiple pages allowed under one decision frontier",
+        "surface": "existing or new page visual and interaction exploration",
+        "logic": "self-contained state-machine or business-interaction demo"
+      },
+      "interaction": {
+        "askTool": "AskUserQuestion",
+        "oneQuestionPerTurn": true,
+        "variantReview": "baseline-variant-verdict",
+        "composition": "recorded-parts-and-rerender",
+        "approval": "explicit-prototype-version",
+        "targetProfiles": "explicit-all",
+        "overlayCatalog": "required",
+        "nativeDialogPolicy": "forbidden"
+      },
+      "runtimeContracts": {
+        "scripts": [
+          "contracts/ui/validate-prototype.mjs",
+          "skills/dev-prototype/scripts/prototype-audit.mjs",
+          "contracts/ui/validate-ui-fidelity.mjs",
+          "contracts/ui/prototype-replay.mjs",
+          "contracts/ui/visual-fidelity-loop.mjs"
+        ],
+        "schemas": [
+          "contracts/ui/prototype-baseline.schema.json",
+          "contracts/ui/ui-fidelity.schema.json"
+        ],
+        "verificationBoundary": "prototype and UI-fidelity mechanics plus approved rendered visual manifest; human visual approval and host execution remain separate"
+      }
+    },
+    {
+      "name": "dev-blueprint",
+      "intent": "形成产品简报、PRD、功能地图和总体架构",
+      "aliases": [
+        "blueprint",
+        "prd",
+        "产品简报",
+        "架构蓝图"
+      ],
+      "risk": "medium",
+      "inputs": [
+        "discovery-record",
+        "prototype-baseline",
+        "research",
+        "existing-project",
+        "project-context",
+        "existing-blueprint",
+        "glossary",
+        "blueprint-set-contract",
+        "ui-fidelity-contract"
+      ],
+      "outputs": [
+        "product-brief",
+        "prd",
+        "feature-map",
+        "architecture",
+        "blueprint-set-contract"
+      ],
+      "next": [
+        "dev-mvp",
+        "dev-refine"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "skills/dev-blueprint/scripts/validate-blueprint.mjs",
+          "skills/dev-blueprint/scripts/validate-blueprint-set.mjs",
+          "skills/dev-blueprint/scripts/validate-blueprint-contract.mjs"
+        ],
+        "schemas": [
+          "skills/dev-blueprint/schemas/blueprint-set.schema.json"
+        ],
+        "verificationBoundary": "blueprint-set and architecture mechanics; semantic review, current technology fit, host execution and user approval remain separate"
+      },
+      "modes": [
+        "create",
+        "update",
+        "validate"
+      ],
+      "interaction": {
+        "askTool": "AskUserQuestion",
+        "oneQuestionPerTurn": true,
+        "stableIdsOnUpdate": true,
+        "validateReadOnly": true,
+        "handoff": "dev-mvp-or-dev-refine"
+      }
+    },
+    {
+      "name": "dev-mvp",
+      "intent": "搭建项目基础后端和第一条真实联调闭环",
+      "aliases": [
+        "mvp",
+        "初始化项目",
+        "基础框架"
+      ],
+      "risk": "high",
+      "inputs": [
+        "blueprint",
+        "prototype-baseline",
+        "existing-code",
+        "project-context",
+        "architecture",
+        "api-contract"
+      ],
+      "outputs": [
+        "mvp-contract",
+        "backend-scaffold",
+        "health-check",
+        "vertical-slice"
+      ],
+      "next": [
+        "dev-refine",
+        "dev-verify"
+      ],
+      "modes": [
+        "create",
+        "update",
+        "validate"
+      ],
+      "interaction": {
+        "askTool": "AskUserQuestion",
+        "oneQuestionPerTurn": true,
+        "stableIdsOnUpdate": true,
+        "validateReadOnly": true,
+        "handoff": "dev-refine-or-dev-verify"
+      },
+      "runtimeContracts": {
+        "scripts": [
+          "skills/dev-mvp/scripts/validate-mvp-contract.mjs",
+          "contracts/ui/visual-fidelity-loop.mjs"
+        ],
+        "schemas": [
+          "skills/dev-mvp/schemas/mvp-contract.schema.json"
+        ],
+        "verificationBoundary": "mvp-contract mechanics; target-project installation, migration, startup, authentication, tenant isolation, HTTP smoke, deployment and user approval remain separate"
+      }
+    },
+    {
+      "name": "dev-refine",
+      "intent": "明确 Feature 的业务边界、状态、权限和异常",
+      "aliases": [
+        "refine",
+        "需求细化",
+        "边界梳理"
+      ],
+      "risk": "medium",
+      "inputs": [
+        "feature",
+        "project-context",
+        "repository",
+        "existing-feature-boundary",
+        "prototype-baseline",
+        "glossary",
+        "adr",
+        "discovery-record",
+        "open-questions",
+        "feature-map",
+        "architecture",
+        "ui-fidelity-contract",
+        "existing-feature-spec",
+        "docs-impact"
+      ],
+      "outputs": [
+        "feature-boundary",
+        "docs-impact"
+      ],
+      "next": [
+        "dev-spec",
+        "dev-prototype",
+        "dev-discover",
+        "dev-blueprint",
+        "dev-doc"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "contracts/feature/validate-feature.mjs",
+          "contracts/feature/validate-feature-set.mjs"
+        ],
+        "schemas": [
+          "contracts/feature/feature.schema.json"
+        ],
+        "verificationBoundary": "feature-boundary-set and machine-contract mechanics; semantic review, prototype/architecture agreement, host execution and user approval remain separate"
+      },
+      "modes": [
+        "create",
+        "update",
+        "validate"
+      ],
+      "interaction": {
+        "askTool": "AskUserQuestion",
+        "oneQuestionPerTurn": true,
+        "options": "2-4",
+        "recommendedLabelSuffix": "(推荐)",
+        "freeInput": "Other",
+        "strategySelection": "adaptive",
+        "strategies": [
+          "quick",
+          "socratic",
+          "scenario",
+          "adversarial",
+          "research"
+        ],
+        "openQuestionPolicy": "open-ended-before-choice",
+        "structuredToolPolicy": "native-or-verified-equivalent; blocked-if-required-and-unavailable",
+        "handoffOutcomes": [
+          "ready",
+          "blocked",
+          "deferred",
+          "rejected"
+        ],
+        "visualCompanion": "skills/dev-discover/visual-companion",
+        "visualCompanionPolicy": "cross-strategy-opt-in",
+        "protocol": "protocols/requirement-clarification.md",
+        "stableIdsOnUpdate": true,
+        "validateReadOnly": true,
+        "handoff": "dev-spec-or-dev-prototype"
+      }
+    },
+    {
+      "name": "dev-spec",
+      "intent": "生成唯一权威 Feature Spec 和验收标准",
+      "aliases": [
+        "spec",
+        "规格",
+        "验收标准"
+      ],
+      "risk": "medium",
+      "inputs": [
+        "feature-boundary",
+        "prototype-baseline",
+        "project-context",
+        "architecture",
+        "glossary",
+        "feature-map",
+        "docs-impact",
+        "discovery-record",
+        "open-questions",
+        "blueprint-set-contract",
+        "visual-contract",
+        "mvp-contract",
+        "existing-feature-spec",
+        "ui-fidelity-contract"
+      ],
+      "outputs": [
+        "feature-spec"
+      ],
+      "next": [
+        "dev-tasks",
+        "dev-refine",
+        "dev-prototype",
+        "dev-blueprint",
+        "dev-doc",
+        "dev-discover",
+        "dev-verify"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "contracts/feature/validate-feature.mjs",
+          "contracts/feature/validate-feature-set.mjs"
+        ],
+        "schemas": [
+          "contracts/feature/feature.schema.json"
+        ],
+        "verificationBoundary": "machine and declared Feature links/set mechanics; semantic review, approval and host execution remain separate"
+      },
+      "interaction": {
+        "askTool": "AskUserQuestion",
+        "oneQuestionPerTurn": true,
+        "options": "2-4",
+        "recommendedLabelSuffix": "(推荐)",
+        "freeInput": "Other",
+        "strategySelection": "adaptive",
+        "strategies": [
+          "synthesis",
+          "clarification",
+          "reconciliation"
+        ],
+        "openQuestionPolicy": "open-ended-before-choice",
+        "structuredToolPolicy": "native-or-verified-equivalent; blocked-if-required-and-unavailable",
+        "handoffOutcomes": [
+          "ready",
+          "blocked",
+          "deferred",
+          "rejected"
+        ],
+        "visualCompanion": "skills/dev-discover/visual-companion",
+        "visualCompanionPolicy": "cross-strategy-opt-in",
+        "protocol": "protocols/requirement-clarification.md",
+        "stableIdsOnUpdate": true,
+        "validateReadOnly": true
+      },
+      "modes": [
+        "create",
+        "update",
+        "validate"
+      ]
+    },
+    {
+      "name": "dev-tasks",
+      "intent": "从 Feature Spec 生成唯一权威轻量 Task DAG",
+      "aliases": [
+        "tasks",
+        "任务拆分",
+        "task dag"
+      ],
+      "risk": "medium",
+      "inputs": [
+        "feature-spec",
+        "project-context",
+        "architecture",
+        "docs-impact",
+        "prototype-baseline",
+        "ui-fidelity-contract",
+        "blueprint-set-contract",
+        "existing-task-dag"
+      ],
+      "outputs": [
+        "tasks"
+      ],
+      "next": [
+        "dev-build",
+        "dev-spec",
+        "dev-refine",
+        "dev-prototype",
+        "dev-blueprint",
+        "dev-doc"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "contracts/feature/validate-feature.mjs",
+          "contracts/feature/validate-feature-set.mjs",
+          "contracts/task/validate-task-dag.mjs",
+          "contracts/evidence/validate-evidence.mjs",
+          "contracts/ui/visual-fidelity-loop.mjs"
+        ],
+        "schemas": [
+          "contracts/feature/feature.schema.json",
+          "contracts/task/task-dag.schema.json"
+        ],
+        "verificationBoundary": "legacy structural or enhanced declared coverage, task evidence and candidate conflict checks; actual authority, semantics, tracker and host execution separate"
+      },
+      "modes": [
+        "create",
+        "update",
+        "validate"
+      ],
+      "interaction": {
+        "askTool": "AskUserQuestion",
+        "oneQuestionPerTurn": true,
+        "options": "2-4",
+        "recommendedLabelSuffix": "(推荐)",
+        "freeInput": "Other",
+        "strategySelection": "adaptive",
+        "strategies": [
+          "direct-planning",
+          "collaborative-planning",
+          "reconciliation"
+        ],
+        "openQuestionPolicy": "open-ended-before-choice",
+        "structuredToolPolicy": "native-or-verified-equivalent; blocked-if-required-and-unavailable",
+        "handoffOutcomes": [
+          "ready",
+          "blocked",
+          "deferred",
+          "rejected"
+        ],
+        "visualCompanion": "skills/dev-discover/visual-companion",
+        "visualCompanionPolicy": "cross-strategy-opt-in",
+        "protocol": "protocols/requirement-clarification.md",
+        "stableIdsOnUpdate": true,
+        "validateReadOnly": true
+      }
+    },
+    {
+      "name": "dev-build",
+      "intent": "按风险和依赖实施代码、测试和配置变更",
+      "aliases": [
+        "build",
+        "开发",
+        "实现"
+      ],
+      "risk": "high",
+      "inputs": [
+        "feature-spec",
+        "tasks",
+        "bug-record",
+        "tasks-dag",
+        "project-context",
+        "prototype-baseline",
+        "architecture",
+        "glossary",
+        "api-contract",
+        "ui-fidelity-contract"
+      ],
+      "outputs": [
+        "code",
+        "tests",
+        "commit",
+        "checkpoint",
+        "evidence"
+      ],
+      "next": [
+        "dev-verify",
+        "dev-debug"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "contracts/feature/validate-feature.mjs",
+          "contracts/task/validate-task-dag.mjs",
+          "contracts/ui/validate-ui-fidelity.mjs",
+          "contracts/evidence/validate-evidence.mjs",
+          "contracts/ui/visual-fidelity-loop.mjs"
+        ],
+        "schemas": [
+          "contracts/feature/feature.schema.json",
+          "contracts/task/task-dag.schema.json",
+          "contracts/ui/ui-fidelity.schema.json",
+          "contracts/evidence/evidence.schema.json"
+        ],
+        "verificationBoundary": "Build consumes approved rendered UI evidence before implementation, performs scoped task-local visual comparison and candidate evidence; final browser/host acceptance and repository Review remain downstream",
+        "candidateEvidence": "completed enhanced Tasks require current candidate-bound evidence; worker proof is scoped"
+      },
+      "riskPolicy": "stage-default-only",
+      "taskRiskPolicy": "adaptive",
+      "procedureSelection": [
+        "direct",
+        "light-plan",
+        "strict-plan",
+        "parallel",
+        "SDD"
+      ]
+    },
+    {
+      "name": "dev-verify",
+      "intent": "执行测试、构建、浏览器验收、联调并归档证据",
+      "aliases": [
+        "verify",
+        "测试",
+        "验收",
+        "qa"
+      ],
+      "risk": "medium",
+      "inputs": [
+        "commit",
+        "tasks",
+        "docs-impact",
+        "feature-spec",
+        "bug-record",
+        "mvp-contract",
+        "project-context",
+        "architecture",
+        "browser-target",
+        "prior-evidence",
+        "ui-fidelity-contract",
+        "prototype-baseline",
+        "candidate",
+        "verification-profile",
+        "acceptance-matrix",
+        "evidence-baseline"
+      ],
+      "outputs": [
+        "evidence-index",
+        "verification-report",
+        "docs-impact-check",
+        "verification-handoff"
+      ],
+      "next": [
+        "dev-review",
+        "dev-build",
+        "dev-debug",
+        "dev-doc"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "contracts/evidence/validate-evidence.mjs",
+          "contracts/ui/validate-ui-fidelity.mjs",
+          "contracts/ui/prototype-replay.mjs",
+          "contracts/feature/validate-feature.mjs",
+          "contracts/task/validate-task-dag.mjs",
+          "contracts/delivery/validate-delivery.mjs",
+          "contracts/review/review-contract.mjs",
+          "contracts/acceptance/validate-core-scenarios.mjs",
+          "contracts/ui/visual-fidelity-loop.mjs"
+        ],
+        "schemas": [
+          "contracts/evidence/evidence.schema.json",
+          "contracts/ui/ui-fidelity.schema.json",
+          "contracts/feature/feature.schema.json",
+          "contracts/task/task-dag.schema.json",
+          "contracts/acceptance/core-scenarios.schema.json"
+        ],
+        "verificationBoundary": "consume the immutable candidate/base and canonical Feature, Task DAG, Bug, MVP and UI fidelity contracts; emit evidence-index, verification-report and docs-impact-check. Browser replay, visual comparison, platform runtime, CI observation and host execution remain separate Agent evidence"
+      }
+    },
+    {
+      "name": "dev-review",
+      "intent": "执行仓库级代码 Review 并记录 Review Record",
+      "aliases": [
+        "review",
+        "代码审查",
+        "code review",
+        "PR 审查"
+      ],
+      "risk": "medium",
+      "inputs": [
+        "commit",
+        "evidence",
+        "tasks",
+        "review-provider",
+        "previous-review-record",
+        "changed-since",
+        "feature-spec",
+        "bug-record",
+        "mvp-contract",
+        "project-context",
+        "repository-policy",
+        "candidate",
+        "scope",
+        "ruleset",
+        "verification-handoff",
+        "verification-profile",
+        "acceptance-matrix",
+        "evidence-baseline",
+        "review-profile",
+        "repository-policy-digest",
+        "reviewer-receipts"
+      ],
+      "outputs": [
+        "review-record",
+        "review-findings",
+        "review-evidence",
+        "review-disposition",
+        "review-tuple",
+        "reviewer-receipts",
+        "review-handoff"
+      ],
+      "next": [
+        "dev-build",
+        "dev-verify",
+        "dev-ship",
+        "dev-debug",
+        "dev-doc"
+      ],
+      "review": {
+        "providerKinds": [
+          "ocr",
+          "manual",
+          "host"
+        ],
+        "preferredProvider": "ocr",
+        "preferredMode": "delegation",
+        "doctorManaged": true,
+        "incremental": true,
+        "profiles": [
+          "lightweight",
+          "targeted",
+          "strict",
+          "adversarial"
+        ],
+        "modes": [
+          "delegation",
+          "native",
+          "interactive"
+        ],
+        "executors": [
+          "local",
+          "cnb"
+        ],
+        "remoteOptIn": true
+      },
+      "runtimeContracts": {
+        "scripts": [
+          "providers/ocr/review-provider.mjs",
+          "contracts/review/validate-review.mjs",
+          "contracts/review/review-contract.mjs",
+          "contracts/evidence/validate-evidence.mjs",
+          "contracts/delivery/validate-delivery.mjs",
+          "providers/ocr/ocr-native.mjs",
+          "providers/ocr/cnb-runner/cnb-review.mjs",
+          "contracts/acceptance/validate-core-scenarios.mjs"
+        ],
+        "schemas": [
+          "contracts/review/review-record.schema.json",
+          "contracts/acceptance/core-scenarios.schema.json"
+        ],
+        "verificationBoundary": "immutable Verify/Review binding, actual delivery range and reviewer receipt contracts; semantic review and independence remain Agent evidence"
+      }
+    },
+    {
+      "name": "dev-ship",
+      "intent": "完成发布检查、Smoke Test 和交付记录",
+      "aliases": [
+        "ship",
+        "发布",
+        "上线"
+      ],
+      "risk": "high",
+      "inputs": [
+        "evidence-index",
+        "commit",
+        "docs-impact",
+        "review-record",
+        "feature-or-bug",
+        "verification-evidence",
+        "task-dag",
+        "project-context",
+        "release-target",
+        "approval",
+        "verification-handoff",
+        "review-tuple"
+      ],
+      "outputs": [
+        "release-record",
+        "smoke-evidence"
+      ],
+      "next": [
+        "dev-doc"
+      ],
+      "reviewStatuses": [
+        "PASS",
+        "WAIVED"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "contracts/delivery/validate-delivery.mjs",
+          "contracts/review/validate-review.mjs",
+          "contracts/evidence/validate-evidence.mjs",
+          "contracts/feature/validate-feature.mjs",
+          "contracts/task/validate-task-dag.mjs",
+          "contracts/bug/validate-bug-record.mjs",
+          "contracts/review/review-contract.mjs",
+          "contracts/acceptance/validate-core-scenarios.mjs",
+          "contracts/ui/visual-fidelity-loop.mjs"
+        ],
+        "schemas": [
+          "contracts/delivery/delivery-record.schema.json",
+          "contracts/review/review-record.schema.json",
+          "contracts/evidence/evidence.schema.json",
+          "contracts/feature/feature.schema.json",
+          "contracts/task/task-dag.schema.json",
+          "contracts/bug/bug-record.schema.json",
+          "contracts/acceptance/core-scenarios.schema.json"
+        ],
+        "verificationBoundary": "machine contracts including retained Web visual-loop gate for enhanced linked Features; host execution requires separate evidence"
+      }
+    },
+    {
+      "name": "dev-debug",
+      "intent": "诊断缺陷、回归、CI、浏览器或线上异常",
+      "aliases": [
+        "debug",
+        "bug",
+        "报错",
+        "回归"
+      ],
+      "risk": "high",
+      "inputs": [
+        "bug-ref",
+        "symptom",
+        "evidence",
+        "project-context",
+        "known-good-baseline",
+        "bug-record",
+        "reproduction",
+        "verification-handoff",
+        "ci-observation",
+        "candidate",
+        "prior-diagnosis-evidence"
+      ],
+      "outputs": [
+        "bug-record",
+        "diagnosis-evidence",
+        "fix-commit",
+        "candidate-regression-references",
+        "resume-action"
+      ],
+      "next": [
+        "dev-build",
+        "dev-verify",
+        "dev-review",
+        "dev-doc"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "contracts/bug/validate-bug-record.mjs",
+          "contracts/evidence/validate-evidence.mjs",
+          "contracts/bug/debug-contract.mjs",
+          "contracts/verification/verify-contract.mjs"
+        ],
+        "schemas": [
+          "contracts/bug/bug-record.schema.json",
+          "contracts/evidence/evidence.schema.json"
+        ],
+        "verificationBoundary": "ADR-0015 adaptive retained Bug v2, source/fix/candidate and CI origin, red-green/attempt/architecture receipts; actual Agent/host execution remains separate"
+      }
+    },
+    {
+      "name": "dev-doc",
+      "intent": "建立项目上下文、维护或发布项目文档",
+      "aliases": [
+        "doc",
+        "文档",
+        "项目上下文",
+        "棕地摸底"
+      ],
+      "risk": "low",
+      "inputs": [
+        "repository",
+        "existing-docs",
+        "project-context",
+        "glossary",
+        "adr",
+        "build-matrix",
+        "research",
+        "candidate",
+        "changed-files",
+        "verification-evidence",
+        "project-context-index",
+        "document-migration-plan",
+        "doc-audit"
+      ],
+      "outputs": [
+        "project-context-pack",
+        "docs-impact",
+        "doc-change",
+        "doc-release-report",
+        "context-pack",
+        "doc-audit",
+        "document-migration-plan"
+      ],
+      "next": [
+        "dev-discover",
+        "dev-mvp",
+        "dev-verify",
+        "dev-ship"
+      ],
+      "modes": [
+        "context",
+        "maintain",
+        "publish",
+        "migrate"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "contracts/documents/doc-contract.mjs",
+          "skills/dev-doc/scripts/validate-project-context.mjs",
+          "skills/dev-doc/scripts/validate-doc-impact.mjs"
+        ],
+        "schemas": [
+          "contracts/documents/project-context.schema.json",
+          "contracts/documents/doc-audit.schema.json"
+        ],
+        "verificationBoundary": "project context, document impact and migration mechanics; semantic classification, document writes, host execution and user approval remain separate"
+      },
+      "interaction": {
+        "askTool": "AskUserQuestion",
+        "oneQuestionPerTurn": true,
+        "modes": [
+          "context",
+          "maintain",
+          "publish",
+          "migrate"
+        ],
+        "validateReadOnly": true,
+        "staleContext": "route-to-context-refresh",
+        "publishBoundary": "read-only-candidate-audit"
+      }
+    },
+    {
+      "name": "artifact-draw",
+      "intent": "创建或编辑图片和创意素材",
+      "aliases": [
+        "draw",
+        "图片",
+        "素材",
+        "生成图片",
+        "生图",
+        "图片生成",
+        "图片编辑",
+        "图像编辑",
+        "插画",
+        "照片",
+        "产品图",
+        "抠图",
+        "合成",
+        "变体"
+      ],
+      "risk": "medium",
+      "inputs": [
+        "brief",
+        "reference",
+        "operation",
+        "output-profile",
+        "provider-capabilities"
+      ],
+      "outputs": [
+        "image-artifact",
+        "prompt-record",
+        "validation-evidence"
+      ],
+      "next": [
+        "dev-prototype",
+        "dev-verify"
+      ],
+      "modes": [
+        "generate",
+        "edit",
+        "composite",
+        "variant",
+        "validate"
+      ],
+      "interaction": {
+        "providerPolicy": "at-least-one-approved-image-provider",
+        "preferredProvider": "image-mcp-when-host-native-image-generation-is-unavailable",
+        "capabilityDiscovery": "required-before-invocation",
+        "referenceRoles": [
+          "edit-target",
+          "style-reference",
+          "composition-reference",
+          "subject-reference",
+          "supporting-insert"
+        ],
+        "nonDestructive": "baseline-preserved-unless-explicit-replacement",
+        "validateReadOnly": true
+      },
+      "runtimeContracts": {
+        "scripts": [
+          "skills/artifact-draw/runtime/validate-image-artifact.mjs"
+        ],
+        "schemas": [
+          "skills/artifact-draw/runtime/image-artifact.schema.json"
+        ],
+        "verificationBoundary": "image artifact receipt and validation mechanics; provider execution, visual inspection, host attachments and human approval remain separate evidence"
+      }
+    },
+    {
+      "name": "artifact-ppt",
+      "intent": "创建或改造 PPTX、HTML Deck 或 PDF",
+      "aliases": [
+        "ppt",
+        "幻灯片",
+        "演示文稿"
+      ],
+      "risk": "medium",
+      "inputs": [
+        "brief",
+        "content"
+      ],
+      "outputs": [
+        "presentation-artifact",
+        "presentation-evidence",
+        "docs-impact"
+      ],
+      "next": [
+        "dev-verify",
+        "dev-ship"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "skills/artifact-ppt/runtime/deck-gates.mjs",
+          "skills/artifact-ppt/runtime/deck-renderer.mjs",
+          "skills/artifact-ppt/runtime/deck-render.mjs",
+          "skills/artifact-ppt/runtime/calibrate.mjs"
+        ],
+        "schemas": [
+          "skills/artifact-ppt/runtime/deck.schema.json"
+        ],
+        "verificationBoundary": "HTML IR, P0 gates, atomic render and calibration status; Playwright screenshots/PDF and native PPTX provider remain separate evidence"
+      }
+    },
+    {
+      "name": "artifact-diag",
+      "intent": "创建架构图、流程图、时序图、状态机或 ER 图",
+      "aliases": [
+        "diagram",
+        "架构图",
+        "流程图"
+      ],
+      "risk": "low",
+      "inputs": [
+        "model",
+        "requirements"
+      ],
+      "outputs": [
+        "diagram-artifact",
+        "diagram-evidence",
+        "docs-impact"
+      ],
+      "runtimeContracts": {
+        "scripts": [
+          "skills/artifact-diag/runtime/archify/archify-render.mjs",
+          "skills/artifact-diag/runtime/archify/architecture-renderer.mjs",
+          "skills/artifact-diag/runtime/artifact-diag-visual.mjs"
+        ],
+        "schemas": [
+          "skills/artifact-diag/runtime/archify/architecture.schema.json"
+        ],
+        "verificationBoundary": "Archify structure, geometry P0 gates and atomic render; Playwright CLI visual capture is an independent evidence adapter, while screenshots, exports, interaction, source fidelity and host acceptance remain separate evidence"
+      },
+      "next": [
+        "dev-blueprint",
+        "dev-doc",
+        "dev-verify"
+      ]
+    }
+  ],
+  "migration": {
+    "retired_default_routes": [
+      "workflow",
+      "opsx-*",
+      "aib:bmad-*",
+      "aib:superpowers-*",
+      "aib:gstack-*",
+      "tas-*",
+      "uupm-*",
+      "zentao-*"
+    ],
+    "aliases": {
+      "aib:prototype": "dev-prototype",
+      "aib:draw": "artifact-draw",
+      "aib:aib-diagram-design": "artifact-diag",
+      "aib:aib-ppt": "artifact-ppt",
+      "aib:bmad-document-project": "dev-doc",
+      "aib:superpowers-systematic-debugging": "dev-debug"
+    },
+    "policy": "compatibility aliases are migration-only and never appear in the default menu"
+  },
+  "behavior": {
+    "priority_order": [
+      "explicit-command",
+      "high-confidence-intent",
+      "state-menu",
+      "single-clarifying-question"
+    ],
+    "no_match_action": "show-menu",
+    "log_level": "error",
+    "log_file": ".aib-runtime/router.log"
+  }
+}

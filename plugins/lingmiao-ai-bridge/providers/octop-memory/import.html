@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Octop Memory 历史导入</title>
+<style>
+:root{color-scheme:dark;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#111827;color:#e5e7eb}
+body{max-width:1180px;margin:0 auto;padding:24px}h1{font-size:24px;margin:0 0 8px}h2{font-size:17px;margin:22px 0 8px}.muted{color:#9ca3af}.panel{background:#1f2937;border:1px solid #374151;border-radius:10px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}label{display:flex;flex-direction:column;gap:4px;color:#d1d5db}input,button,select{font:inherit;border-radius:6px;border:1px solid #4b5563;background:#111827;color:#f9fafb;padding:8px}button{cursor:pointer;background:#2563eb;border-color:#2563eb}button.secondary{background:#374151;border-color:#4b5563}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{white-space:pre-wrap;background:#111827;border-radius:6px;padding:10px;min-height:24px}.table{overflow:auto}.row{display:grid;grid-template-columns:28px 110px minmax(150px,1fr) minmax(220px,1.4fr) 90px;gap:8px;align-items:start;border-top:1px solid #374151;padding:10px 0}.row:first-child{border-top:0}.preview{grid-column:2/-1;color:#9ca3af;font-size:12px;white-space:pre-wrap;max-height:100px;overflow:auto}.pill{display:inline-block;background:#374151;border-radius:999px;padding:1px 7px;font-size:12px}.ok{color:#86efac}.warn{color:#fbbf24}.error{color:#fca5a5}ul{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<h1>Octop Memory 历史导入</h1>
+<p class="muted">扫描、映射、预览和上传分开执行。默认不会上传任何会话。浏览器需要用户明确选择文件或目录，页面不会读取其他本机路径。</p>
+<div class="panel">
+<h2>中央服务</h2>
+<div class="grid">
+<label>JSON-RPC/MCP 地址<input id="url" placeholder="https://memory.example/mcp/memory/"></label>
+<label>访问令牌<input id="token" type="password" autocomplete="off" placeholder="仅在本次页面使用"></label>
+<label>默认项目 ID<input id="project" placeholder="project_xxx"></label>
+<label>Namespace<input id="namespace" placeholder="project_xxx"></label>
+<label>用户 ID<input id="user" placeholder="可选"></label>
+<label>模式<select id="mode"><option value="live">真实上传</option><option value="mock">Mock（不访问网络）</option></select></label>
+</div>
+<div class="actions"><button id="choose">选择文件</button><button id="chooseDir" class="secondary">选择目录</button><button id="scan" class="secondary">扫描已选文件</button><input id="files" type="file" multiple hidden><input id="dir" type="file" webkitdirectory multiple hidden></div>
+</div>
+<div class="panel">
+<h2>扫描结果</h2>
+<div id="summary" class="status">尚未扫描</div>
+<div id="sessions" class="table"></div>
+<div class="actions"><button id="upload" disabled>上传选中会话</button><button id="clear" class="secondary">清空选择</button></div>
+</div>
+<div class="panel">
+<h2>进度、候选记忆和失败项</h2>
+<div id="progress" class="status">等待操作</div>
+<ul id="candidates"></ul>
+<ul id="failures"></ul>
+</div>
+<script>
+const $=id=>document.getElementById(id), state={files:[],sessions:[],ledger:new Set(),candidates:[],failures:[]};
+const esc = v => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ledgerKey=()=>`octop-memory-import:${$('project').value.trim()||'unmapped'}`;
+try{state.ledger=new Set(JSON.parse(localStorage.getItem(ledgerKey())||'[]'))}catch{}
+$('choose').onclick=()=> $('files').click(); $('chooseDir').onclick=()=> $('dir').click();
+$('files').onchange=e=>{state.files=[...e.target.files];$('summary').textContent=`已选择 ${state.files.length} 个文件，点击“扫描已选文件”`};
+$('dir').onchange=e=>{state.files=[...e.target.files];$('summary').textContent=`已选择目录中的 ${state.files.length} 个文件，点击“扫描已选文件”`};
+$('project').oninput=()=>{try{state.ledger=new Set(JSON.parse(localStorage.getItem(ledgerKey())||'[]'))}catch{state.ledger=new Set()}};
+function sourceOf(file){return /(^|[\\/])(?:\.codex|rollout-)/i.test(file.webkitRelativePath||file.name)?'codex':'claude-code'}
+function sessionOf(file){const p=file.webkitRelativePath||file.name;const m=p.match(/(?:sessions|transcripts|agent-transcripts)[\\/]([^\\/]+)/i);return m?m[1]:file.name.replace(/\.(jsonl?|ndjson|txt)$/i,'')}
+function textOf(v){if(typeof v==='string')return v;if(Array.isArray(v))return v.map(textOf).filter(Boolean).join('\n');if(!v||typeof v!=='object')return '';if(typeof v.text==='string')return v.text;for(const k of ['content','message','output','input','parts']){if(v[k]!==undefined){const t=textOf(v[k]);if(t.trim())return t}}return ''}
+function classify(r,source){const p=r.payload||r;let role=r.role||p.role||'';const t=String(r.type||p.type||'');if(source==='claude-code'){role=t==='user'?'user':t==='assistant'?'assistant':''}else{if(['user_message','user_prompt'].includes(t))role='user';if(['assistant_message','agent_message'].includes(t))role='assistant'}if(!['user','assistant'].includes(role))return null;const content=textOf(p.content??p.message??p.text??r.content??r.message).trim();if(!content)return null;return {role,content,type:role==='user'?'user_message':'assistant_message',record:r}}
+async function digest(v){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function scan(){state.sessions=[];for(const file of state.files){if(!/\.(jsonl?|ndjson|txt)$/i.test(file.name))continue;const source=sourceOf(file),session=sessionOf(file),text=await file.text(),lines=text.split(/\n/),events=[];for(const line of lines){if(!line.trim())continue;try{const e=classify(JSON.parse(line),source);if(e)events.push(e)}catch{}}if(events.length)state.sessions.push({file,source,session,guess:$('project').value.trim()||'unmapped',events})}render();$('summary').textContent=`扫描 ${state.files.length} 个文件，识别 ${state.sessions.length} 个会话，共 ${state.sessions.reduce((n,s)=>n+s.events.length,0)} 条消息`;$('upload').disabled=!state.sessions.length}
+function render(){const root=$('sessions');root.innerHTML=state.sessions.length?'':'没有识别到可导入的 JSONL 会话';state.sessions.forEach((s,i)=>{const row=document.createElement('div');row.className='row';row.innerHTML=`<input type="checkbox" data-i="${i}" checked><span class="pill">${esc(s.source)}</span><span>${esc(s.session)}<br><span class="muted">${esc(s.file.webkitRelativePath||s.file.name)}</span></span><label>项目映射<input data-project="${i}" value="${esc(s.guess)}"></label><span>${s.events.length} 条</span><div class="preview">${esc(s.events.slice(0,3).map(e=>`${e.role}: ${e.content.slice(0,240)}`).join('\n'))}</div>`;root.appendChild(row)})}
+function selected(){return [...document.querySelectorAll('[data-i]:checked')].map(x=>Number(x.dataset.i))}
+function setProgress(v){$('progress').textContent=v}
+function pushCandidate(v){state.candidates.push(v);$('candidates').innerHTML=state.candidates.map(x=>`<li class="ok">${esc(x)}</li>`).join('')}
+function pushFailure(v){state.failures.push(v);$('failures').innerHTML=state.failures.map(x=>`<li class="error">${esc(x)}</li>`).join('')}
+async function rpc(name,args){if($('mode').value==='mock')return {ok:true,detail:{accepted_event_ids:(args.events||[]).map(x=>x.event_id),candidates:[`mock:${name} ${args.events?.length||0} events`]}};const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000);try{const res=await fetch($('url').value.trim(),{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:Date.now(),method:'tools/call',params:{name,arguments:args}}),signal:ctl.signal});const body=await res.json();const detail=body.result?.structuredContent||body.result||{};return {ok:res.ok&&!body.error&&!detail.isError,detail,error:body.error?.message||''}}catch(e){return {ok:false,error:e.message}}finally{clearTimeout(timer)}}
+async function upload(){const ids=selected();if(!ids.length)return;state.candidates=[];state.failures=[];state.ledger=new Set(JSON.parse(localStorage.getItem(ledgerKey())||'[]'));let done=0,total=ids.reduce((n,i)=>n+state.sessions[i].events.length,0);for(const i of ids){const s=state.sessions[i],project=document.querySelector(`[data-project="${i}"]`).value.trim()||$('project').value.trim();const events=[];for(let n=0;n<s.events.length;n++){const e=s.events[n],event_id=`${s.source}:${s.session}:${n}:${await digest(e.content)}`;if(state.ledger.has(event_id))continue;events.push({event_id,event_type:e.type,content:e.content,source:s.source,session_id:s.session,project_id:project,namespace:$('namespace').value.trim()||project,user_id:$('user').value.trim()||undefined,occurred_at:new Date().toISOString(),payload:{source_file:s.file.webkitRelativePath||s.file.name}})}for(let n=0;n<events.length;n+=50){const batch=events.slice(n,n+50),r=await rpc('memory_capture',{project_id:project,namespace:$('namespace').value.trim()||project,user_id:$('user').value.trim()||undefined,source:s.source,session_id:s.session,events:batch,idempotency_key:await digest(batch.map(x=>x.event_id).join('|'))});if(!r.ok){pushFailure(`${s.session}: ${r.error||'上传失败'}，批次 ${n/50+1}`);continue}const accepted=new Set(r.detail.accepted_event_ids||batch.map(x=>x.event_id));accepted.forEach(x=>{state.ledger.add(x)});(r.detail.candidates||r.detail.memories||[]).forEach(x=>pushCandidate(typeof x==='string'?x:JSON.stringify(x)));done+=batch.length;setProgress(`已处理 ${done}/${total} 条，${s.session}`);localStorage.setItem(ledgerKey(),JSON.stringify([...state.ledger]))}}setProgress(`完成。已提交 ${done} 条，账本 ${state.ledger.size} 条。未选择的会话未上传。`)}
+$('scan').onclick=scan;$('upload').onclick=upload;$('clear').onclick=()=>{document.querySelectorAll('[data-i]').forEach(x=>x.checked=false)};
+</script>
+</body>
+</html>

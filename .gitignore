@@ -1,0 +1,76 @@
+# 系统文件
+.DS_Store
+
+# Python 编译文件
+*.pyc
+
+# 本地日志、临时文件和宿主生成文件
+*.log
+.specstory/
+log/
+logs/
+**/AGENTS.md
+**/WARP.md
+.mcp-feedback-port
+.pids/
+.claude/settings.local.json
+.cursor/rules/root-prompt.mdc
+.cursor/rules/root-prompt.md
+.gemini/
+*.backup
+.ace-tool/
+
+# Git worktrees 隔离目录
+.worktrees/
+.claude/worktrees/
+
+# 旧工作流的本机会话产物；不隐藏同目录的长期知识文档
+/.aib/brainstorm/
+/.superpowers/brainstorm/
+/.superpowers/handoff/
+/.superpowers/state/CURRENT_STATE.md
+
+# BEGIN AIB MANAGED LOCAL STATE
+/.aib-runtime/
+/.lingmiao/
+/.octop-memory.json
+/.octop-memory/
+# END AIB MANAGED LOCAL STATE
+
+# 密钥与环境变量
+.env
+**/.env
+!**/.env.example
+
+# 本地 sync/dev 工具工作区
+.agents/
+.claude/skills/sync-codebase/.sync-hash
+
+# Provider dependencies prepared locally; source and lockfiles remain tracked
+**/node_modules/
+
+# BMAD 相关目录（灵妙 AI 桥自动添加）
+.bmad/
+.claude/commands/bmad/
+.cursor/rules/bmad/
+
+# 点思工坊工作流目录（灵妙 AI 桥自动添加）
+.diansi/workflows
+
+# 数据库数据目录（灵妙 AI 桥自动添加）
+mysql_data/
+redis_data/
+pgvector_data/
+
+# Cursor Rules 自动生成文件（灵妙 AI 桥自动添加）
+.cursor/rules/AIB_BASE_RULE.mdc
+.cursor/rules/root-prompt.mdc
+.cursor/rules/root-prompt.md
+
+# Claude-Mem Cursor 集成文件（灵妙 AI 桥自动添加）
+.cursor/rules/claude-mem-context.mdc
+.cursor/hooks.json
+
+# 灵妙项目级临时产物（灵妙 AI 桥自动添加）
+.lingmiao/attachments/
+.lingmiao/*.log

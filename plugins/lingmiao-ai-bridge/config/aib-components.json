@@ -1,0 +1,224 @@
+{
+  "version": "1.0",
+  "authority": "ADR-0005",
+  "core": {
+    "memory": {
+      "name": "Octop Memory",
+      "owner": "AIB/operations",
+      "required": true,
+      "default_hook": false
+    },
+    "claude-hud": {
+      "name": "Claude HUD",
+      "owner": "AIB + Doctor",
+      "bundled": true,
+      "hosts": [
+        "claude"
+      ],
+      "default_hook": false,
+      "activation": "confirmed-native-statusline",
+      "doctor": "--host=claude --component=claude-hud --check"
+    },
+    "browser": {
+      "name": "Playwright",
+      "owner": "AIB/operations",
+      "required": true,
+      "default": true,
+      "modes": [
+        "cli",
+        "test",
+        "cdp",
+        "electron"
+      ],
+      "cli": "playwright-cli",
+      "browser": "chromium",
+      "install": {
+        "bootstrap": "npm install -g @playwright/cli@latest",
+        "cli": "playwright-cli install-browser chromium",
+        "project": "npx --no-install playwright cli install-browser chromium",
+        "linux": "playwright-cli install-browser chromium --with-deps",
+        "container": "playwright-cli install-browser chromium --with-deps"
+      },
+      "runtime_missing_status": "BLOCKED",
+      "runtime_download": "forbidden",
+      "doctor": "--component=browser --check",
+      "bootstrap": "node scripts/bootstrap-browser.mjs --confirm"
+    },
+    "codebase": {
+      "name": "Codebase Memory",
+      "owner": "AIB/operations",
+      "required": false,
+      "default": true
+    },
+    "repository": {
+      "name": "CNB",
+      "owner": "AIB/operations",
+      "required": false,
+      "default": true,
+      "cli": "cnb",
+      "install": "npm install -g @cnbcool/cnb-cli",
+      "doctor_managed": true,
+      "runtime_contract": "protocols/cnb-runtime.md"
+    },
+    "task_system": {
+      "name": "Plane / Agent-OS",
+      "owner": "external",
+      "formal_state": true
+    }
+  },
+  "providers": {
+    "context-mode": {
+      "owner": "AIB/operations + Doctor",
+      "tier": "preferred",
+      "default": true,
+      "resident": true,
+      "mutually_exclusive_group": "context-output"
+    },
+    "rtk": {
+      "owner": "Doctor",
+      "tier": "alternative",
+      "default": false,
+      "mutually_exclusive_group": "context-output"
+    },
+    "caveman": {
+      "owner": "Doctor",
+      "tier": "alternative",
+      "default": false,
+      "mutually_exclusive_group": "context-output"
+    },
+    "graphify": {
+      "owner": "dev-doc context + Doctor",
+      "tier": "on-demand",
+      "default": false
+    },
+    "context7": {
+      "owner": "Doctor",
+      "tier": "on-demand",
+      "default": false
+    },
+    "deepwiki": {
+      "owner": "Doctor",
+      "tier": "on-demand",
+      "default": false
+    },
+    "image-mcp": {
+      "owner": "AIB/operations + artifact-draw",
+      "tier": "approved-image-provider",
+      "default": true,
+      "resident": true,
+      "provider_role": "preferred",
+      "capability_discovery": "server_info"
+    },
+    "token-economizer": {
+      "owner": "AIB mechanisms",
+      "tier": "absorbed-only",
+      "default": false,
+      "hook": false
+    },
+    "ocr": {
+      "owner": "Doctor + dev-review",
+      "tier": "on-demand",
+      "default": false,
+      "resident": false,
+      "review_provider": true,
+      "preferred_mode": "delegation",
+      "supported_modes": [
+        "delegation",
+        "native"
+      ],
+      "fallback_providers": [
+        "manual",
+        "host"
+      ]
+    },
+    "review-runner": {
+      "owner": "Doctor + dev-review + cnb-setup",
+      "tier": "on-demand",
+      "default": false,
+      "resident": false,
+      "executor": "cnb",
+      "not_review_provider": true,
+      "setup": "agent-guided",
+      "doctor": "--component=review-runner --check"
+    }
+  },
+  "optional": [
+    "cnb-cli",
+    "TAS",
+    "UUPM",
+    "Jeecg",
+    "Lark",
+    "Graphify",
+    "RTK",
+    "Caveman",
+    "Context7",
+    "DeepWiki",
+    "OCR",
+    "review-runner"
+  ],
+  "ownership": {
+    "aib-core": [
+      "dispatch.mjs",
+      "aib:go",
+      "aib:handoff",
+      "aib:doctor",
+      "checkpoint",
+      "evidence",
+      "P0 rules"
+    ],
+    "doctor": [
+      "diagnose",
+      "repair",
+      "upgrade",
+      "restore",
+      "component install/remove/upgrade"
+    ],
+    "host": [
+      "permissions",
+      "user settings",
+      "third-party hooks"
+    ],
+    "plane-agent-os": [
+      "formal project and bug state"
+    ],
+    "octop-memory": [
+      "long-term memory"
+    ],
+    "dev-review": [
+      "review-record",
+      "provider-selection",
+      "incremental-re-review",
+      "waiver-record"
+    ]
+  },
+  "invariants": [
+    "at_most_one_context_output_provider",
+    "doctor_does_not_register_core_hooks",
+    "user_settings_default_aib_hooks=0",
+    "formal_task_state_not_duplicated",
+    "resident_context_and_image_mcp_registered",
+    "review_provider_is_on_demand",
+    "review_record_requires_scope_and_disposition",
+    "waived_requires_approval",
+    "at_least_one_approved_image_provider"
+  ],
+  "review": {
+    "owner": "dev-review + Doctor",
+    "provider_kinds": [
+      "ocr",
+      "manual",
+      "host"
+    ],
+    "preferred_provider": "ocr",
+    "preferred_mode": "delegation",
+    "doctor_managed": true,
+    "incremental": true,
+    "statuses": [
+      "PASS",
+      "WAIVED",
+      "FAIL",
+      "BLOCKED",
+      "NOT_RUN"
+    ]
+  }
+}

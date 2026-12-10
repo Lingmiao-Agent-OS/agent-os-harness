@@ -1,0 +1,20 @@
+# Copy to the root .cnb.yml of the PRIVATE trusted runner repository only.
+# Replace the outer image with a reviewed digest containing Node 22, Git,
+# Docker CLI and ORAS; provision the inner OCR image and model-only egress.
+# Not active in business repositories; no push/PR event or automatic review.
+main:
+  api_trigger_aib_review:
+    - name: aib-review
+      runner:
+        cpus: 2
+        tags: cnb:arch:amd64
+      docker:
+        image: REPLACE_WITH_TRUSTED_OUTER_IMAGE_DIGEST
+      # Insert approved private secret import URLs here; never inline values.
+      # imports:
+      #   - https://cnb.cool/APPROVED_SECRET_REPO/-/blob/APPROVED_REF/PROJECT.yml
+      services:
+        - docker
+      stages:
+        - name: Review pinned candidate
+          script: node plugins/lingmiao-ai-bridge/providers/ocr/cnb-runner/runner.mjs

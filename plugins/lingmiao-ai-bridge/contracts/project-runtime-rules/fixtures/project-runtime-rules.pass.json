@@ -1,0 +1,57 @@
+{
+  "contract": "aib/project-runtime-rules/v1",
+  "readOnly": true,
+  "owner": "harness",
+  "projectRoot": "/workspace/demo",
+  "worktree": "/workspace/demo",
+  "source": {
+    "kind": "project-rule",
+    "path": ".lingmiao/rules/project-p1-p2.md",
+    "revision": "0d096109bc90629bbb1fb3cf6da9b71f2fee0bec",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "version": "2026.11.28.1",
+  "observedAt": "2026-11-28T00:00:00Z",
+  "status": "PASS",
+  "hosts": [
+    "claude",
+    "cloudcli"
+  ],
+  "commands": [
+    {
+      "id": "build",
+      "category": "P1",
+      "command": "pnpm build",
+      "appliesTo": [
+        "claude",
+        "cloudcli"
+      ],
+      "status": "PASS",
+      "references": [
+        "rules:build"
+      ]
+    },
+    {
+      "id": "verify",
+      "category": "P2",
+      "command": "pnpm test",
+      "appliesTo": [
+        "claude"
+      ],
+      "status": "NOT_RUN",
+      "references": [
+        "rules:verify"
+      ]
+    }
+  ],
+  "references": [
+    ".lingmiao/rules/project-p1-p2.md"
+  ],
+  "evidenceIds": [
+    "evidence:rules:001"
+  ],
+  "digests": {
+    "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "contractDigest": "59c0b8ad709db4084ffeaa4004c323a7ae6e47574b98afc664515b82a751d1da"
+  }
+}

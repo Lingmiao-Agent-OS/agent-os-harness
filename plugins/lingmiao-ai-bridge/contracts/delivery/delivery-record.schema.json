@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingmiaoai.com/aib/schemas/delivery-record.schema.json",
+  "title": "AIB Delivery Record",
+  "type": "object",
+  "required": [
+    "contractVersion",
+    "shipRef",
+    "featureRef",
+    "bugRef",
+    "taskRefs",
+    "sourceCommit",
+    "reviewRef",
+    "reviewId",
+    "reviewResult",
+    "target",
+    "status",
+    "evidenceRefs",
+    "docsImpact",
+    "approval"
+  ],
+  "properties": {
+    "contractVersion": {
+      "enum": [
+        "dev-ship/v1",
+        "dev-ship/v2"
+      ]
+    },
+    "shipRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "featureRef": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bugRef": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "taskRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "reviewRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewResult": {
+      "enum": [
+        "PASS",
+        "WAIVED"
+      ]
+    },
+    "target": {
+      "enum": [
+        "pr",
+        "merge",
+        "release",
+        "deploy-test",
+        "deploy-canary",
+        "deploy-prod",
+        "deploy",
+        "handoff"
+      ]
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "SKIPPED",
+        "NOT_RUN",
+        "BLOCKED"
+      ]
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "docsImpact": {
+      "enum": [
+        "none",
+        "readme",
+        "changelog",
+        "adr",
+        "api",
+        "ops",
+        "security"
+      ]
+    },
+    "approval": {
+      "enum": [
+        "required",
+        "granted",
+        "not-required",
+        "blocked"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "smoke": {
+      "type": "object"
+    },
+    "result": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "acceptanceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "approvalRecord": {
+      "type": "object"
+    },
+    "targetRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "featureSpecRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "taskDagRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bugRecordRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phase": {
+      "enum": [
+        "preflight",
+        "candidate",
+        "review",
+        "documentation",
+        "target",
+        "wait",
+        "smoke",
+        "receipt",
+        "retrospective"
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "required": [
+        "candidateId",
+        "repositoryId",
+        "branch",
+        "baseBranch",
+        "baseSha",
+        "mergeBaseSha",
+        "candidateSha",
+        "treeDigest",
+        "diffDigest",
+        "verifyHandoffDigest",
+        "reviewTupleDigest",
+        "policyDigest",
+        "environmentDigest"
+      ],
+      "properties": {
+        "candidateId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "repositoryId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseBranch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseSha": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "mergeBaseSha": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "candidateSha": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "treeDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "diffDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "verifyHandoffDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reviewTupleDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "policyDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "environmentDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "ci": {
+      "type": "object"
+    },
+    "migration": {
+      "type": "object"
+    },
+    "rollout": {
+      "type": "object"
+    },
+    "rollback": {
+      "type": "object"
+    },
+    "targetVerdict": {
+      "type": "string"
+    },
+    "retrospective": {
+      "type": "object"
+    },
+    "docAudit": {
+      "type": "object",
+      "description": "ADR-0016 candidate-bound documentation audit; mandatory for new v2 PASS package validation"
+    }
+  },
+  "additionalProperties": true
+}

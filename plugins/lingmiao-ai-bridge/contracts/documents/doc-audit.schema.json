@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingmiaoai.com/aib/schemas/doc-audit.schema.json",
+  "title": "AIB candidate-bound documentation audit",
+  "type": "object",
+  "required": [
+    "contractVersion",
+    "candidateId",
+    "baseSha",
+    "candidateSha",
+    "diffDigest",
+    "inventoryDigest",
+    "changedPaths",
+    "contextRef",
+    "depth",
+    "reason",
+    "status",
+    "reviewed",
+    "impacts",
+    "findings"
+  ],
+  "properties": {
+    "contractVersion": {
+      "const": "dev-doc/v2"
+    },
+    "candidateId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "baseSha": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "candidateSha": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "diffDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "inventoryDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "changedPaths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "contextRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "depth": {
+      "enum": [
+        "quick",
+        "standard",
+        "deep"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "SKIPPED",
+        "NOT_RUN",
+        "BLOCKED"
+      ]
+    },
+    "reviewed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "digest"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "impacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "category",
+          "disposition",
+          "reason",
+          "owner",
+          "status",
+          "paths",
+          "evidenceRefs"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "readme",
+              "changelog",
+              "adr",
+              "api",
+              "ops",
+              "security"
+            ]
+          },
+          "disposition": {
+            "enum": [
+              "required",
+              "none",
+              "deferred"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "SKIPPED",
+              "NOT_RUN",
+              "BLOCKED"
+            ]
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "reason",
+          "owner",
+          "state"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "blocking",
+              "advisory"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "resolved",
+              "open"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

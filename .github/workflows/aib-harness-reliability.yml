@@ -1,0 +1,72 @@
+name: AIB Core Reliability
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/aib-harness-reliability.yml'
+      - '.claude/**'
+      - '.claude-plugin/**'
+      - 'plugins/lingmiao-ai-bridge/**'
+      - 'scripts/**'
+      - 'tests/aib-core/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/aib-harness-reliability.yml'
+      - '.claude/**'
+      - '.claude-plugin/**'
+      - 'plugins/lingmiao-ai-bridge/**'
+      - 'scripts/**'
+      - 'tests/aib-core/**'
+
+permissions:
+  contents: read
+
+jobs:
+  core-contracts:
+    name: AIB core contracts / Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Prepare sync integration tools
+        run: sudo apt-get update -qq && sudo apt-get install -y jq rsync
+      - name: Validate installed route and Hook contracts
+        run: node scripts/validate-aib-core.mjs
+      - name: Validate project runtime rules contract
+        run: node plugins/lingmiao-ai-bridge/contracts/project-runtime-rules/validate-project-runtime-rules.mjs --file plugins/lingmiao-ai-bridge/contracts/project-runtime-rules/fixtures/project-runtime-rules.pass.json
+      - name: Run configuration, installer, host and package regressions
+        run: node --test tests/aib-core/*.test.mjs
+      - name: Check Node entrypoints
+        run: |
+          node --check scripts/doctor.mjs
+          node --check scripts/handoff.mjs
+          node --check scripts/validate-aib-core.mjs
+          find plugins/lingmiao-ai-bridge/scripts plugins/lingmiao-ai-bridge/contracts plugins/lingmiao-ai-bridge/hooks plugins/lingmiao-ai-bridge/providers plugins/lingmiao-ai-bridge/skills -type f \( -name '*.mjs' -o -name '*.js' -o -name '*.cjs' \) -print0 | xargs -0 -n1 node --check
+
+  context-mode-runtime:
+    name: Context Mode cold start / Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install the pinned embedded runtime and verify SQLite
+        run: node plugins/lingmiao-ai-bridge/mcp/context-mode/scripts/setup.mjs --confirm --json
+      - name: Exercise MCP startup, tools and configuration boundaries
+        env:
+          AIB_CONTEXT_MODE_INTEGRATION: '1'
+        run: node --test tests/aib-core/context-mode.test.mjs

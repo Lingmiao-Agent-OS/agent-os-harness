@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AIB read-only status",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "readOnly",
+    "scope",
+    "source",
+    "observedAt",
+    "verificationStatus",
+    "host",
+    "versions",
+    "capabilities",
+    "operations",
+    "events",
+    "diagnostics",
+    "evidenceIds",
+    "acceptanceRefs",
+    "digests"
+  ],
+  "properties": {
+    "contract": { "const": "aib/status/v1" },
+    "readOnly": { "const": true },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["host", "project", "worktree", "workspace"] },
+        "id": { "type": "string", "minLength": 1 },
+        "projectRoot": { "type": "string", "minLength": 1 },
+        "worktreeId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "kind", "id"],
+      "properties": {
+        "owner": { "enum": ["harness", "app", "cloudcli", "host"] },
+        "kind": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "revision": { "type": ["string", "null"] }
+      }
+    },
+    "sourceRevision": {
+      "type": ["string", "null"]
+    },
+    "candidate": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["candidateId", "channel"],
+      "properties": {
+        "candidateId": { "type": "string", "minLength": 1 },
+        "sha": { "type": ["string", "null"] },
+        "version": { "type": ["string", "null"] },
+        "channel": { "enum": ["preview", "stable", "unknown"] },
+        "manifestDigest": { "type": ["string", "null"] },
+        "compatibilityProfile": { "type": ["string", "null"] }
+      }
+    },
+    "observedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "verificationStatus": {
+      "enum": ["PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"]
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "owner", "verificationStatus"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "owner": { "enum": ["harness", "app", "cloudcli", "host"] },
+        "version": { "type": ["string", "null"] },
+        "platform": { "type": ["string", "null"] },
+        "architecture": { "type": ["string", "null"] },
+        "abi": { "type": ["string", "null"] },
+        "loadedVersion": { "type": ["string", "null"] },
+        "verificationStatus": { "enum": ["PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"] }
+      }
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "owner", "version", "verificationStatus"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "owner": { "enum": ["harness", "app", "cloudcli", "host", "component"] },
+          "version": { "type": "string", "minLength": 1 },
+          "source": { "type": ["string", "null"] },
+          "channel": { "enum": ["preview", "stable", "unknown"] },
+          "digest": { "type": ["string", "null"] },
+          "verificationStatus": { "enum": ["PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"] }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "owner", "status", "verificationStatus"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "owner": { "enum": ["harness", "app", "cloudcli", "host", "component"] },
+          "status": { "enum": ["available", "unavailable", "unsupported", "unknown"] },
+          "verificationStatus": { "enum": ["PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"] },
+          "source": { "type": ["string", "null"] },
+          "reason": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["operationId", "owner", "kind", "status", "readOnly", "verificationStatus"],
+        "properties": {
+          "operationId": { "type": "string", "minLength": 1 },
+          "owner": { "enum": ["harness", "app", "cloudcli", "host", "component"] },
+          "kind": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["PLANNED", "RUNNING", "SUCCEEDED", "FAILED", "INTERRUPTED", "UNKNOWN"] },
+          "readOnly": { "const": true },
+          "idempotencyKey": { "type": ["string", "null"] },
+          "rollbackRef": { "type": ["string", "null"] },
+          "verificationStatus": { "enum": ["PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"] },
+          "evidenceId": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["eventId", "type", "sequence", "source", "observedAt", "verificationStatus"],
+        "properties": {
+          "eventId": { "type": "string", "minLength": 1 },
+          "type": { "type": "string", "minLength": 1 },
+          "sequence": { "type": "integer", "minimum": 0 },
+          "source": { "type": "string", "minLength": 1 },
+          "observedAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+          },
+          "revision": { "type": ["string", "null"] },
+          "verificationStatus": { "enum": ["PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"] },
+          "cursor": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "readOnly", "message"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"] },
+          "readOnly": { "const": true },
+          "message": { "type": "string", "minLength": 1 },
+          "source": { "type": ["string", "null"] },
+          "operationId": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "evidenceIds": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "acceptanceRefs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "digests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["environmentDigest", "policyDigest", "contractDigest"],
+      "properties": {
+        "environmentDigest": { "type": ["string", "null"] },
+        "policyDigest": { "type": ["string", "null"] },
+        "contractDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    }
+  }
+}

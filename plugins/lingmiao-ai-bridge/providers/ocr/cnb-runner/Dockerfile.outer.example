@@ -1,0 +1,9 @@
+# Supply reviewed pinned Linux image digests, not mutable tags.
+# Outer base must already have Node 22 LTS, Git, CA certificates and Docker CLI;
+# use an approved ORAS image with the executable at /bin/oras.
+ARG AIB_REVIEW_OUTER_BASE_IMAGE
+ARG AIB_REVIEW_ORAS_IMAGE
+FROM ${AIB_REVIEW_ORAS_IMAGE} AS oras
+FROM ${AIB_REVIEW_OUTER_BASE_IMAGE}
+COPY --from=oras /bin/oras /usr/local/bin/oras
+RUN node --version && git --version && docker --version && oras version

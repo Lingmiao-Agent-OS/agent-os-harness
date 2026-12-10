@@ -1,0 +1,27 @@
+{
+  "lineLayout": "compact",
+  "showSeparators": true,
+  "language": "zh-Hans",
+  "display": {
+    "showModel": true,
+    "showContextBar": true,
+    "showProject": true,
+    "showTools": false,
+    "showAgents": false,
+    "showTodos": false,
+    "showConfigCounts": true,
+    "showTokenBreakdown": false,
+    "showSpeed": true,
+    "showUsage": true,
+    "showDuration": true,
+    "showSessionName": true,
+    "showSessionTokens": true,
+    "showAdvisor": true
+  },
+  "gitStatus": {
+    "enabled": true,
+    "showDirty": true,
+    "showAheadBehind": false,
+    "showFileStats": false
+  }
+}

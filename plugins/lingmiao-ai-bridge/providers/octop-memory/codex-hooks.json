@@ -1,0 +1,7 @@
+{
+  "description": "Optional Octop Memory provider hooks. Use install-codex.mjs for explicit TOML installation; this file is not a core hook registration.",
+  "hooks": {
+    "UserPromptSubmit": [{"hooks":[{"type":"command","command":"node \"${PLUGIN_ROOT}/providers/octop-memory/recall.mjs\" --host=codex","timeout":4}]}],
+    "Stop": [{"hooks":[{"type":"command","command":"node \"${PLUGIN_ROOT}/providers/octop-memory/capture.mjs\"","timeout":10,"async":true}]}]
+  }
+}

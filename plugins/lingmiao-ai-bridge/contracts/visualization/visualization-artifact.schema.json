@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-os.local/aib/visualization-artifact.schema.json",
+  "title": "AIB Visual Explanation Artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "purpose",
+    "kind",
+    "format",
+    "source",
+    "title",
+    "summary",
+    "facts",
+    "hypotheses",
+    "assumptions",
+    "claims",
+    "related",
+    "evidenceRefs",
+    "contextHash",
+    "status",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "schema": { "const": "aib.visualization/v1" },
+    "id": { "type": "string", "pattern": "^va_[A-Za-z0-9._-]{3,128}$" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "purpose": { "enum": ["align", "design", "debug", "verify", "review"] },
+    "kind": { "enum": ["architecture", "flow", "sequence", "state", "dataflow", "causal", "timeline", "wireframe"] },
+    "format": { "enum": ["mermaid", "svg"] },
+    "source": { "type": "string", "minLength": 1, "maxLength": 50000 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "facts": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "evidenceRefs"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^f_[A-Za-z0-9._-]{1,80}$" },
+          "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "evidenceRefs": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 240 } }
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "status", "evidenceRefs"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^h_[A-Za-z0-9._-]{1,80}$" },
+          "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "status": { "enum": ["open", "supported", "rejected"] },
+          "evidenceRefs": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 240 } }
+        }
+      }
+    },
+    "assumptions": { "type": "array", "maxItems": 100, "items": { "type": "string", "minLength": 1, "maxLength": 1000 } },
+    "claims": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "confidence", "kind"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "kind": { "enum": ["fact", "inference", "proposal"] }
+        }
+      }
+    },
+    "related": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectId", "worktree", "runId", "sourceSha", "candidateId", "candidateSha"],
+      "properties": {
+        "projectId": { "type": ["string", "null"], "maxLength": 240 },
+        "worktree": { "type": ["string", "null"], "maxLength": 1000 },
+        "runId": { "type": ["string", "null"], "maxLength": 240 },
+        "sourceSha": { "type": ["string", "null"], "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" },
+        "candidateId": { "type": ["string", "null"], "maxLength": 240 },
+        "candidateSha": { "type": ["string", "null"], "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" }
+      }
+    },
+    "evidenceRefs": { "type": "array", "maxItems": 100, "items": { "type": "string", "minLength": 1, "maxLength": 240 } },
+    "contextHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "status": { "enum": ["draft", "accepted", "verified", "stale", "superseded"] },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

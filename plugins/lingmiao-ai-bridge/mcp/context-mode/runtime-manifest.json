@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "distribution": "aib-embedded",
+  "upstream": {
+    "name": "context-mode",
+    "version": "1.0.169",
+    "repository": "https://github.com/mksglu/context-mode",
+    "license": "Elastic-2.0",
+    "sourceRef": "retained vendor bundle from lingmiao-marketplace main 5fdca8bd19142c22b8bea0680750f3a61bdb0cd4",
+    "originalServerSha256": "161a106d8c026fd2be84585466c89e645d71bf11ab7963006ee7d4d5d82ce8f4"
+  },
+  "nodeRequired": ">=22.5.0",
+  "entrypoint": "start.mjs",
+  "install": {
+    "mode": "explicit",
+    "command": [
+      "node",
+      "scripts/setup.mjs",
+      "--confirm",
+      "--json"
+    ],
+    "lockfile": "package-lock.json",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "ownership": {
+    "hostConfiguration": "Doctor only",
+    "independentContextModeInstallation": "never modified",
+    "networkAtStartup": false,
+    "dependencyInstallAtStartup": false
+  },
+  "embeddedPatches": [
+    {
+      "id": "standalone-cache-heal",
+      "before": "function fU(){if(!bT){",
+      "after": "function fU(){if(process.env.CONTEXT_MODE_EMBEDDED_PLUGIN_TOOLS===\"1\")return;if(!bT){"
+    },
+    {
+      "id": "standalone-temp-cleanup",
+      "before": "function Vm(){let t=gk(),e=0;",
+      "after": "function Vm(){if(process.env.CONTEXT_MODE_EMBEDDED_PLUGIN_TOOLS===\"1\")return 0;let t=gk(),e=0;"
+    },
+    {
+      "id": "standalone-legacy-content-cleanup",
+      "before": "let n=wt(ks(),\".context-mode\",\"content\");ze(n)&&Wm(n,0)",
+      "after": "let n=wt(ks(),\".context-mode\",\"content\");process.env.CONTEXT_MODE_EMBEDDED_PLUGIN_TOOLS!==\"1\"&&ze(n)&&Wm(n,0)"
+    },
+    {
+      "id": "standalone-legacy-purge",
+      "before": "legacyContentDir:wt(ks(),\".context-mode\",\"content\")",
+      "after": "legacyContentDir:process.env.CONTEXT_MODE_EMBEDDED_PLUGIN_TOOLS===\"1\"?void 0:wt(ks(),\".context-mode\",\"content\")"
+    },
+    {
+      "id": "doctor-owns-maintenance",
+      "before": "Te.registerTool=(...t)=>{let[e,n,r]=t;if(MT)",
+      "after": "Te.registerTool=(...t)=>{let[e,n,r]=t;if(process.env.CONTEXT_MODE_EMBEDDED_PLUGIN_TOOLS===\"1\"&&[\"ctx_upgrade\",\"ctx_doctor\"].includes(e))return;if(MT)"
+    },
+    {
+      "id": "embedded-transport-and-close",
+      "before": "export{$U as AGY_DEFAULT_EXEC_TIMEOUT_MS,",
+      "after": "function aibCloseEmbeddedRuntime(){ra.cleanupBackgrounded();if(an){an.close();an=null;}}export{Hc as StdioServerTransport,aibCloseEmbeddedRuntime as closeEmbeddedRuntime,YH as registerEmbeddedTool,$U as AGY_DEFAULT_EXEC_TIMEOUT_MS,"
+    }
+  ],
+  "integrity": {
+    "server.bundle.mjs": "2c19bf4057f47def138d9a0ab8edc381865966d3d5ecf26884a98dee4e5fadfd",
+    "cli.bundle.mjs": "baee0434afa7fcf51cf1583b7fd37eb6ab796cc9c643db35c720da9cf8faa90b",
+    "LICENSE": "92f11a867c41c9e575ccb978ff205ae2011c244a14aa3c576e914e537105caa0",
+    "_win-no-window.mjs": "58db0488616a8de42912a2ef54ce9eee96c153511dab9046623728987c6ef8ba",
+    "package-lock.json": "1e075e12cbc20d478d13ef5e37711a7c63aa97f47d3f87c3711da9341039e627"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingmiaoai.com/aib/schemas/project-context.schema.json",
+  "title": "AIB Project Context Pack derived local index",
+  "type": "object",
+  "required": [
+    "contractVersion",
+    "contextRef",
+    "contextPath",
+    "sourceCommit",
+    "worktreeId",
+    "implementationState",
+    "knowledgeState",
+    "lastVerifiedAt",
+    "sourceRefs",
+    "watchScopes",
+    "dirtyRefs"
+  ],
+  "properties": {
+    "contractVersion": {
+      "const": "dev-doc/v2"
+    },
+    "contextRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contextPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "worktreeId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "implementationState": {
+      "enum": [
+        "greenfield",
+        "brownfield",
+        "hybrid"
+      ]
+    },
+    "knowledgeState": {
+      "enum": [
+        "known",
+        "partial",
+        "unknown"
+      ]
+    },
+    "lastVerifiedAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "kind",
+          "scope",
+          "digest"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "core",
+              "module"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "watchScopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "scope",
+          "digest"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "dirtyRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "digest",
+          "indexDigest"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "indexDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

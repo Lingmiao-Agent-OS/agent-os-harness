@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "component": "ocr",
+  "repository": "alibaba/open-code-review",
+  "version": "v1.14.4",
+  "commit": "d4f568f71d3a9d5c5ec972791b1509e40cd31ad1",
+  "license": "Apache-2.0",
+  "reviewedAt": "2026-11-26",
+  "source": "https://api.github.com/repos/alibaba/open-code-review/releases/tags/v1.14.4",
+  "installationDocumentation": "https://github.com/alibaba/open-code-review/blob/d4f568f71d3a9d5c5ec972791b1509e40cd31ad1/pages/src/content/docs/en/installation.md",
+  "mode": "delegation",
+  "assets": {
+    "darwin-x64": {
+      "name": "opencodereview-darwin-amd64",
+      "url": "https://github.com/alibaba/open-code-review/releases/download/v1.14.4/opencodereview-darwin-amd64",
+      "sha256": "16ddec6b58fce2334d703a1488bdb6e17094d110f0ae2fc79d84d73eada96edf",
+      "bytes": 64279712
+    },
+    "darwin-arm64": {
+      "name": "opencodereview-darwin-arm64",
+      "url": "https://github.com/alibaba/open-code-review/releases/download/v1.14.4/opencodereview-darwin-arm64",
+      "sha256": "ede097e99b36ddadf1360de1ed745e401f805ca0a63d0b76a4c80a9f22d5a10c",
+      "bytes": 61012546
+    },
+    "linux-x64": {
+      "name": "opencodereview-linux-amd64",
+      "url": "https://github.com/alibaba/open-code-review/releases/download/v1.14.4/opencodereview-linux-amd64",
+      "sha256": "1dc6b1ea37611a2c10d61cb755ab03f07dc3c1a88872963669443937211e7f3a",
+      "bytes": 62427298
+    },
+    "linux-arm64": {
+      "name": "opencodereview-linux-arm64",
+      "url": "https://github.com/alibaba/open-code-review/releases/download/v1.14.4/opencodereview-linux-arm64",
+      "sha256": "afc99d23004f8d1893e67d4916927b8bcb0a68b0891d06a2abc268a65a2e0078",
+      "bytes": 58785954
+    },
+    "win32-x64": {
+      "name": "opencodereview-windows-amd64.exe",
+      "url": "https://github.com/alibaba/open-code-review/releases/download/v1.14.4/opencodereview-windows-amd64.exe",
+      "sha256": "8f55095abbde484c0a4e3b7cb36b446e0e411f18daa8868dbd3b4e30e1e25207",
+      "bytes": 63976960
+    },
+    "win32-arm64": {
+      "name": "opencodereview-windows-arm64.exe",
+      "url": "https://github.com/alibaba/open-code-review/releases/download/v1.14.4/opencodereview-windows-arm64.exe",
+      "sha256": "537ad284ca4649b92f7da0a6415843249f020c10663d7c56112d59f7e7b51e42",
+      "bytes": 59552256
+    }
+  }
+}

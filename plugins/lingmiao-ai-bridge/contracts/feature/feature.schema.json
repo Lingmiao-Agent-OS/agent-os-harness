@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "featureRef",
+    "title",
+    "behavior",
+    "rules",
+    "states",
+    "permissions",
+    "exceptions",
+    "acceptance",
+    "docsImpact",
+    "contractVersion"
+  ],
+  "properties": {
+    "featureRef": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "behavior": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "docsImpact": {
+      "enum": [
+        "none",
+        "readme",
+        "changelog",
+        "adr",
+        "api",
+        "ops",
+        "security"
+      ]
+    },
+    "contractVersion": {
+      "enum": [
+        "dev-refine/v1",
+        "dev-spec/v1"
+      ]
+    },
+    "notApplicable": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "behavior": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "rules": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "states": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "permissions": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "exceptions": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "acceptance": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "contractVersion": {
+            "const": "dev-spec/v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "acceptance": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

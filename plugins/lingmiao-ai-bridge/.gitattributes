@@ -1,0 +1,4 @@
+# 强制活动 AIB 脚本使用 LF 换行，避免 Windows checkout 后无法运行
+hooks/**/*.mjs text eol=lf
+hooks/**/*.sh text eol=lf
+*.sh text eol=lf

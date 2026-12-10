@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "meta": { "title": "Agent-OS presentation runtime", "lang": "zh-CN", "canvas": { "w": 1280, "h": 720 } },
+  "style_lock": {
+    "colors": { "bg": "#f7f5ef", "fg": "#17212b", "accent": "#2563eb", "accent_ink": "#ffffff", "secondary_text": "#64748b", "divider": "#d9d3c7" },
+    "typography": { "title_family": "Inter, system-ui, sans-serif", "body_family": "Inter, system-ui, sans-serif" },
+    "spacing": { "margin": 72, "gap": 32 }
+  },
+  "source_refs": ["docs/decisions/0012-artifact-diag-capability-restoration.md"],
+  "pages": [
+    { "id": "cover", "layout": "cover", "blocks": [
+      { "type": "title", "text": "把演示文稿变成可验证的产物", "box": { "w": 1088, "h": 150 } },
+      { "type": "subtitle", "text": "HTML-first · 单文件 · 原子发布", "box": { "w": 1088, "h": 90 } }
+    ] },
+    { "id": "loop", "layout": "bullets", "blocks": [
+      { "type": "title", "text": "一条闭环覆盖内容、渲染和证据", "box": { "w": 1088, "h": 150 } },
+      { "type": "list", "items": ["先建立稳定的 Deck IR", "再生成自包含 HTML", "最后运行 P0 gates 并原子落盘"], "box": { "w": 1088, "h": 360 } }
+    ] },
+    { "id": "proof", "layout": "kpi-row", "blocks": [
+      { "type": "title", "text": "验证边界保持清晰", "box": { "w": 1088, "h": 150 } },
+      { "type": "kpi", "value": "P0", "label": "结构与风格门禁", "box": { "w": 300, "h": 120 } },
+      { "type": "kpi", "value": "HTML", "label": "自包含交付", "box": { "w": 300, "h": 120 } },
+      { "type": "kpi", "value": "BLOCKED", "label": "无 provider 时的 PPTX", "box": { "w": 300, "h": 120 } }
+    ] }
+  ]
+}

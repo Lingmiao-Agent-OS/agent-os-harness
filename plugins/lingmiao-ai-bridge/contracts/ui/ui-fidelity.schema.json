@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingmiaoai.com/aib/schemas/ui-fidelity.schema.json",
+  "title": "AIB UI Fidelity Contract",
+  "description": "Executable mapping and evidence contract between an approved prototype and target frontend surfaces.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "prototypeVersion", "targetProfiles", "implementationRefs", "fixtures", "replay", "overlayCatalog", "visualEvidence", "approval"],
+  "properties": {
+    "contractVersion": { "const": "ui-fidelity/v1" },
+    "prototypeVersion": { "$ref": "#/$defs/nonBlank" },
+    "prototypeBaselineRef": { "$ref": "#/$defs/reference" },
+    "targetProfiles": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "$ref": "#/$defs/targetProfile" }
+    },
+    "implementationRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pageId", "route", "component", "stateIds", "eventIds", "tokenSource"],
+        "properties": {
+          "pageId": { "$ref": "#/$defs/pageId" },
+          "route": { "$ref": "#/$defs/nonBlank" },
+          "component": { "$ref": "#/$defs/nonBlank" },
+          "stateIds": { "$ref": "#/$defs/idArray" },
+          "eventIds": { "$ref": "#/$defs/idArray" },
+          "tokenSource": { "$ref": "#/$defs/nonBlank" },
+          "selector": { "$ref": "#/$defs/nonBlank" }
+        }
+      }
+    },
+    "fixtures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seed", "contentProfile"],
+      "properties": {
+        "seed": { "$ref": "#/$defs/nonBlank" },
+        "contentProfile": { "$ref": "#/$defs/nonBlank" },
+        "source": { "$ref": "#/$defs/reference" }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["flows"],
+      "properties": {
+        "flows": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/flow" }
+        }
+      }
+    },
+    "overlayCatalog": {
+      "type": "array",
+      "minItems": 8,
+      "items": { "$ref": "#/$defs/overlay" }
+    },
+    "nativeDialogPolicy": { "const": "forbidden" },
+    "visualEvidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/evidence" }
+    },
+    "approval": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "reviewer": { "$ref": "#/$defs/nonBlank" },
+        "approvedVersion": { "$ref": "#/$defs/nonBlank" },
+        "decision": { "$ref": "#/$defs/nonBlank" },
+        "unresolvedQuestions": { "$ref": "#/$defs/stringArray" }
+      }
+    }
+  },
+  "$defs": {
+    "nonBlank": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "reference": {
+      "oneOf": [
+        { "$ref": "#/$defs/nonBlank" },
+        { "type": "object", "minProperties": 1 }
+      ]
+    },
+    "stringArray": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonBlank" },
+      "uniqueItems": true
+    },
+    "idArray": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/nonBlank" },
+      "uniqueItems": true
+    },
+    "pageId": { "type": "string", "pattern": "^PAGE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "stateId": { "type": "string", "pattern": "^STATE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "eventId": { "type": "string", "pattern": "^EVENT-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "overlayId": { "type": "string", "pattern": "^OVERLAY-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "targetProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "viewportClasses", "capabilities", "restrictions"],
+      "properties": {
+        "id": { "enum": ["pc", "mobile-web", "wechat-mini-program", "dingtalk-mini-program"] },
+        "status": { "enum": ["in-scope", "planned", "out-of-scope"] },
+        "viewportClasses": { "$ref": "#/$defs/stringArray" },
+        "capabilities": { "type": "object", "minProperties": 1 },
+        "restrictions": { "$ref": "#/$defs/stringArray" }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "profile", "pageId", "steps"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlank" },
+        "profile": { "$ref": "#/$defs/nonBlank" },
+        "pageId": { "$ref": "#/$defs/pageId" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["eventId", "expectedStateId"],
+            "properties": {
+              "eventId": { "$ref": "#/$defs/eventId" },
+              "expectedStateId": { "$ref": "#/$defs/stateId" },
+              "expectedFeedback": { "$ref": "#/$defs/nonBlank" },
+              "recovery": { "$ref": "#/$defs/nonBlank" }
+            }
+          }
+        }
+      }
+    },
+    "overlay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "status", "ownerPageId", "trigger", "visibleState", "dismissal", "focus", "tokenRef", "platformVariants"],
+      "properties": {
+        "id": { "$ref": "#/$defs/overlayId" },
+        "type": { "enum": ["modal", "dialog", "drawer", "popover", "toast", "confirm", "alert", "global-error"] },
+        "status": { "enum": ["required", "not-used", "planned"] },
+        "ownerPageId": { "$ref": "#/$defs/nonBlank" },
+        "trigger": { "$ref": "#/$defs/nonBlank" },
+        "visibleState": { "$ref": "#/$defs/stateId" },
+        "dismissal": { "$ref": "#/$defs/nonBlank" },
+        "focus": { "$ref": "#/$defs/nonBlank" },
+        "tokenRef": { "$ref": "#/$defs/nonBlank" },
+        "platformVariants": { "type": "object", "minProperties": 1 },
+        "sourceRef": { "$ref": "#/$defs/nonBlank" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "profile", "viewport", "baselineRef", "implementationRef", "comparison", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlank" },
+        "profile": { "$ref": "#/$defs/nonBlank" },
+        "viewport": { "$ref": "#/$defs/nonBlank" },
+        "baselineRef": { "$ref": "#/$defs/nonBlank" },
+        "implementationRef": { "$ref": "#/$defs/nonBlank" },
+        "comparison": { "$ref": "#/$defs/nonBlank" },
+        "status": { "enum": ["PASS", "FAIL", "BLOCKED", "NOT_RUN", "PENDING"] },
+        "artifact": { "$ref": "#/$defs/nonBlank" }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+    "specstory.cloudSync.enabled": "always",
+    "commentTranslate.targetLanguage": "zh-CN",
+    "python.languageServer": "None"
+}

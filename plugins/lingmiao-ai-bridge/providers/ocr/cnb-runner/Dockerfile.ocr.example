@@ -1,0 +1,10 @@
+# Build context: trusted runner repository root containing installed plugin tree.
+# Supply an administrator-reviewed Linux base image @sha256 digest with Node
+# 22 LTS, Git >=2.41, CA certificates. Never build against candidate content.
+ARG AIB_REVIEW_BASE_IMAGE
+FROM ${AIB_REVIEW_BASE_IMAGE}
+USER root
+COPY plugins/lingmiao-ai-bridge/ /opt/aib/
+RUN node --input-type=module -e 'import fs from "node:fs"; import {installOCR} from "/opt/aib/providers/ocr/ocr-installer.mjs"; import {inspectOCR} from "/opt/aib/scripts/lib/components.mjs"; const dataDir="/tmp/aib-ocr-build"; const r=await installOCR({context:{pluginRoot:"/opt/aib",dataDir},env:{PATH:process.env.PATH,HOME:"/tmp",LANG:"C.UTF-8"},confirm:true,probe:inspectOCR}); if(!r.binary||r.validation?.status!=="PASS")throw Error("Pinned OCR install or probe failed"); fs.mkdirSync("/opt/ocr",{recursive:true});fs.copyFileSync(r.binary,"/opt/ocr/ocr");fs.chmodSync("/opt/ocr/ocr",0o755);fs.copyFileSync("/opt/aib/providers/ocr/LICENSE","/opt/ocr/LICENSE");fs.rmSync(dataDir,{recursive:true,force:true});'
+RUN node --version && git --version && /opt/ocr/ocr version
+ENTRYPOINT ["node"]

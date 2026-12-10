@@ -1,0 +1,18 @@
+{
+  "name": "lingmiaoai",
+  "description": "灵妙 Agent Harness，AIB 原生研发协作基座",
+  "version": "3.0.4",
+  "owner": {
+    "name": "陈鸿斌",
+    "email": "chb@yundingyun.com"
+  },
+  "plugins": [
+    {
+      "name": "aib",
+      "version": "3.0.4",
+      "description": "AIB 原生研发协作插件，提供统一 go 路由、handoff、Doctor、六事件 Hook、Octop Memory Provider 和 dev/artifact Skills。旧上游能力仅保留为来源记录和验收归档。",
+      "source": "./plugins/lingmiao-ai-bridge",
+      "category": "development"
+    }
+  ]
+}

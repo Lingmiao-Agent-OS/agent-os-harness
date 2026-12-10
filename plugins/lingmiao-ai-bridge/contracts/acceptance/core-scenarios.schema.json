@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aib/core-scenarios/v1",
+  "title": "AIB D13.4 Core Scenario Matrix",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "profile", "candidateSha", "requiredScenarioIds", "rows", "digest"],
+  "properties": {
+    "contract": {"const": "aib/core-scenarios/v1"},
+    "profile": {"const": "d13.4-core"},
+    "candidateSha": {"type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"},
+    "requiredScenarioIds": {
+      "type": "array",
+      "minItems": 6,
+      "uniqueItems": true,
+      "items": {"type": "string", "enum": [
+        "doctor-lifecycle",
+        "component-upgrade-rollback",
+        "interrupted-resume",
+        "host-adapter-readonly",
+        "event-version-evidence-chain",
+        "ownership-boundary"
+      ]}
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["id", "required", "status", "evidenceIds", "acceptanceRefs", "target"],
+        "properties": {
+          "id": {"type": "string"},
+          "required": {"const": true},
+          "status": {"enum": ["PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"]},
+          "evidenceIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "acceptanceRefs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "target": {
+            "type": "object",
+            "required": ["host", "platform", "architecture"],
+            "properties": {
+              "host": {"type": "string", "minLength": 1},
+              "platform": {"type": "string", "minLength": 1},
+              "architecture": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": true
+          },
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

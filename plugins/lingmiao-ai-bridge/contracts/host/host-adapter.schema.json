@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aib/host-adapter/v1",
+  "title": "AIB Host Adapter observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "host",
+    "scope",
+    "source",
+    "observedAt",
+    "version",
+    "loadedState",
+    "capabilities",
+    "events",
+    "update",
+    "rollback",
+    "verificationStatus"
+  ],
+  "properties": {
+    "contract": { "const": "aib/host-adapter/v1" },
+    "host": { "enum": ["claude", "codex", "cursor"] },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["project", "worktree", "user", "system"] },
+        "id": { "type": "string", "minLength": 1 },
+        "projectRoot": { "type": "string", "minLength": 1 },
+        "worktree": { "type": "string", "minLength": 1 },
+        "sessionId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "revision"],
+      "properties": {
+        "kind": { "enum": ["plugin", "host", "catalog", "app", "cloudcli", "unknown"] },
+        "id": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" }
+      }
+    },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["current", "available", "channel"],
+      "properties": {
+        "current": { "type": "string", "minLength": 1 },
+        "available": { "type": ["string", "null"] },
+        "channel": { "enum": ["preview", "stable", "unknown"] },
+        "candidateId": { "type": ["string", "null"] },
+        "packageDigest": { "type": ["string", "null"], "pattern": "^(?:[a-f0-9]{64})?$" }
+      }
+    },
+    "loadedState": { "enum": ["loaded", "stale", "missing", "unknown"] },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["load", "reload", "update", "events", "mcp"],
+      "properties": {
+        "load": { "enum": ["SUPPORTED", "NOT_RUN", "BLOCKED", "UNSUPPORTED"] },
+        "reload": { "enum": ["SUPPORTED", "NOT_RUN", "BLOCKED", "UNSUPPORTED"] },
+        "update": { "enum": ["SUPPORTED", "NOT_RUN", "BLOCKED", "UNSUPPORTED"] },
+        "events": { "enum": ["SUPPORTED", "NOT_RUN", "BLOCKED", "UNSUPPORTED"] },
+        "mcp": { "enum": ["SUPPORTED", "NOT_RUN", "BLOCKED", "UNSUPPORTED"] }
+      }
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported", "status", "observation"],
+      "properties": {
+        "supported": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["SessionStart", "UserPromptSubmit", "PreToolUse", "PreCompact", "Stop", "SessionEnd"] }
+        },
+        "status": { "enum": ["PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"] },
+        "observation": { "enum": ["static", "fixture", "host"] },
+        "evidenceId": { "type": ["string", "null"] }
+      }
+    },
+    "update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "status", "entrypoint", "restartRequired"],
+      "properties": {
+        "owner": { "enum": ["app", "host", "cloudcli", "harness", "unknown"] },
+        "status": { "enum": ["CURRENT", "AVAILABLE", "NOT_RUN", "BLOCKED"] },
+        "entrypoint": { "type": "string", "minLength": 1 },
+        "restartRequired": { "type": "boolean" },
+        "reason": { "type": "string" }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported", "status"],
+      "properties": {
+        "supported": { "type": "boolean" },
+        "status": { "enum": ["AVAILABLE", "NOT_RUN", "BLOCKED", "UNSUPPORTED"] },
+        "receiptRef": { "type": ["string", "null"] },
+        "reason": { "type": "string" }
+      }
+    },
+    "verificationStatus": { "enum": ["PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"] },
+    "evidenceId": { "type": ["string", "null"] },
+    "acceptanceRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "environmentDigest": { "type": ["string", "null"], "pattern": "^(?:[a-f0-9]{64})?$" },
+    "policyDigest": { "type": ["string", "null"], "pattern": "^(?:[a-f0-9]{64})?$" },
+    "contractDigest": { "type": ["string", "null"], "pattern": "^(?:[a-f0-9]{64})?$" },
+    "errors": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# 统一文本文件行尾为 LF，防止 Windows(core.autocrlf=true) 检出成 CRLF。
+# CRLF 会破坏 AIB P0 托管块的边界和 dispatcher 的幂等校验，
+# 导致每次 SessionStart 反复重写用户级规则。
+* text=auto eol=lf
+
+# 明确锁定插件产物与脚本
+*.md    text eol=lf
+*.mjs   text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+*.sh    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+
+# 二进制不做转换
+*.png   binary
+*.jpg   binary
+*.gif   binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary

@@ -1,0 +1,54 @@
+"**":
+  pull_request:
+    - name: AIB core contracts - Node 20
+      docker:
+        image: node:20-trixie
+      stages: &core-contracts
+        - name: Prepare sync tools
+          script: apt-get update -qq && apt-get install -y git jq rsync && git --version
+        - name: Validate route and Hook contracts
+          script: node scripts/validate-aib-core.mjs
+        - name: Validate project runtime rules contract
+          script: node plugins/lingmiao-ai-bridge/contracts/project-runtime-rules/validate-project-runtime-rules.mjs --file plugins/lingmiao-ai-bridge/contracts/project-runtime-rules/fixtures/project-runtime-rules.pass.json
+        - name: Run AIB core regressions
+          script: |
+            log=$(mktemp) || exit 1
+            trap 'rm -f "$log"' EXIT
+            status=0
+            timeout --kill-after=10s 14m node --test --test-timeout=120000 tests/aib-core/*.test.mjs > "$log" 2>&1 || status=$?
+            awk '
+              /^not ok / { failed = 1 }
+              failed { print }
+              /^  [.][.][.]$/ { failed = 0 }
+              /^# (tests|suites|pass|fail|cancelled|skipped|todo|duration_ms) / { print }
+            ' "$log" || exit 1
+            if [ "$status" -eq 124 ]; then
+              printf "%s\n" "AIB core regressions exceeded the time limit" >&2
+            fi
+            exit "$status"
+        - name: Check Node entrypoints
+          script: |
+            set -e
+            node --check scripts/doctor.mjs
+            node --check scripts/handoff.mjs
+            node --check scripts/validate-aib-core.mjs
+            find plugins/lingmiao-ai-bridge/scripts plugins/lingmiao-ai-bridge/contracts plugins/lingmiao-ai-bridge/hooks plugins/lingmiao-ai-bridge/providers plugins/lingmiao-ai-bridge/skills -type f \( -name '*.mjs' -o -name '*.js' -o -name '*.cjs' \) -print0 | xargs -0 -n1 node --check
+    - name: AIB core contracts - Node 22
+      docker:
+        image: node:22-trixie
+      stages: *core-contracts
+    - name: Context Mode cold start - Node 22
+      docker:
+        image: node:22-bookworm
+      env: &context-mode-env
+        AIB_CONTEXT_MODE_INTEGRATION: "1"
+      stages: &context-mode
+        - name: Install pinned runtime and verify SQLite
+          script: node plugins/lingmiao-ai-bridge/mcp/context-mode/scripts/setup.mjs --confirm --json
+        - name: Exercise MCP startup and tools
+          script: node --test tests/aib-core/context-mode.test.mjs
+    - name: Context Mode cold start - Node 24
+      docker:
+        image: node:24-bookworm
+      env: *context-mode-env
+      stages: *context-mode

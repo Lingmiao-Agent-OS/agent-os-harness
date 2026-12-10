@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aib.local/contracts/project-runtime-rules/v1",
+  "title": "AIB project runtime rules read-only projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "readOnly",
+    "owner",
+    "projectRoot",
+    "worktree",
+    "source",
+    "version",
+    "observedAt",
+    "status",
+    "hosts",
+    "commands",
+    "references",
+    "evidenceIds",
+    "digests"
+  ],
+  "properties": {
+    "contract": { "const": "aib/project-runtime-rules/v1" },
+    "readOnly": { "const": true },
+    "owner": { "const": "harness" },
+    "projectRoot": { "type": "string", "minLength": 1 },
+    "worktree": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "digest"],
+      "properties": {
+        "kind": { "enum": ["project-rule", "managed-rule", "unknown"] },
+        "path": { "type": "string", "minLength": 1 },
+        "revision": { "type": ["string", "null"] },
+        "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "version": { "type": ["string", "null"] },
+    "observedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "status": { "enum": ["PASS", "NOT_RUN", "BLOCKED"] },
+    "hosts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["claude", "codex", "cursor", "cloudcli", "none"] }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "category", "command", "appliesTo", "status", "references"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "category": { "enum": ["P1", "P2"] },
+          "command": { "type": "string", "minLength": 1 },
+          "appliesTo": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["claude", "codex", "cursor", "cloudcli", "none"] }
+          },
+          "status": { "enum": ["PASS", "NOT_RUN", "BLOCKED", "SKIPPED"] },
+          "references": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "evidenceIds": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "digests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyDigest", "contractDigest"],
+      "properties": {
+        "policyDigest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "contractDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    }
+  }
+}

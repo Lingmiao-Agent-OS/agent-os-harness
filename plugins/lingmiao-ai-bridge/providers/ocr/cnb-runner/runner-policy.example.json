@@ -1,0 +1,26 @@
+{
+  "contract": "aib-review-runner-policy/v1",
+  "enabled": false,
+  "artifactVisibility": "private",
+  "egressVerified": false,
+  "dockerNetwork": "REPLACE_WITH_APPROVED_MODEL_ONLY_NETWORK",
+  "runner": {
+    "repo": "organization/private-review-runner",
+    "image": "REPLACE_WITH_APPROVED_IMAGE@sha256:REPLACE_WITH_DIGEST"
+  },
+  "projects": {
+    "github.com/organization/project": {
+      "enabled": false,
+      "sourceUrl": "https://github.com/organization/project.git",
+      "credentialRequired": true,
+      "sourceTokenEnv": "AIB_REVIEW_SOURCE_TOKEN_PROJECT",
+      "modelTokenEnv": "AIB_REVIEW_LLM_TOKEN_PROJECT",
+      "model": "REPLACE_WITH_APPROVED_MODEL",
+      "protocol": "openai",
+      "modelEndpoint": "https://model-gateway.example.invalid/v1",
+      "maxTokensBudget": 150000,
+      "maxConcurrency": 4,
+      "maxWallTimeMs": 480000
+    }
+  }
+}

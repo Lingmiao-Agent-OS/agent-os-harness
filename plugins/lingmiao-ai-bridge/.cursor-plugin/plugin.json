@@ -1,0 +1,14 @@
+{
+  "name": "aib",
+  "description": "AIB 原生研发协作插件，提供统一路由、交接、Doctor、六事件 Hook 和原生研发 Skills",
+  "version": "3.0.4",
+  "author": {
+    "name": "陈鸿斌",
+    "email": "chb@yundingyun.com"
+  },
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks-cursor.json",
+  "mcpServers": "./mcp/mcp-cursor.json",
+  "commands": "./commands/",
+  "rules": []
+}

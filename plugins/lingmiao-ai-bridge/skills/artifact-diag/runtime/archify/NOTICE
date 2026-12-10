@@ -1,0 +1,7 @@
+Archify architecture adapter for Lingmiao artifact-diag
+
+This directory adapts the architecture IR and rendering responsibilities of
+Archify (https://github.com/tt-a1i/archify), reviewed at commit
+62f3a995eb26ee23f784bdea4a7992340078e9be. Archify is distributed under the
+Apache License, Version 2.0. The adapter excludes Archify's brand-mark catalog,
+network brand capture, code-analysis modules, and viewer assets.

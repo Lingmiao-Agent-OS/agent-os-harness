@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Web application architecture",
+    "subtitle": "A small deterministic architecture fixture for artifact-diag",
+    "locale": "en"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "browser", "type": "frontend", "label": "Browser", "icon": "frontend" },
+    { "id": "api", "type": "api", "label": "API gateway", "sublabel": "HTTP / JSON" },
+    { "id": "worker", "type": "agent", "label": "Worker", "icon": "agent" },
+    { "id": "database", "type": "database", "label": "Database", "icon": "database" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Application boundary", "wraps": ["api", "worker", "database"] }
+  ],
+  "connections": [
+    { "id": "browser-api", "from": "browser", "to": "api", "label": "HTTPS" },
+    { "id": "api-worker", "from": "api", "to": "worker", "label": "queue" },
+    { "id": "worker-database", "from": "worker", "to": "database", "label": "SQL" }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ripotala2024/lingmiao-marketplace/blob/main/plugins/lingmiao-ai-bridge/schemas/blueprint-set.schema.json",
+  "title": "AIB Blueprint Set Contract",
+  "description": "Versioned manifest binding the four durable blueprint artifacts to source provenance, prototype handoff and the next route.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "blueprintRef",
+    "sourceCommit",
+    "artifacts",
+    "prototype",
+    "status",
+    "handoff"
+  ],
+  "properties": {
+    "contractVersion": {
+      "const": "blueprint-set/v1"
+    },
+    "blueprintRef": {
+      "type": "string",
+      "pattern": "^BLUEPRINT-[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "sourceCommit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brief",
+        "prd",
+        "featureMap",
+        "architecture"
+      ],
+      "properties": {
+        "brief": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prd": {
+          "type": "string",
+          "minLength": 1
+        },
+        "featureMap": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "prototype": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "present",
+            "not-provided"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prototypeVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baselineRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetProfiles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "pc",
+              "mobile-web",
+              "wechat-mini-program",
+              "dingtalk-mini-program"
+            ]
+          }
+        },
+        "overlayCatalog": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^OVERLAY-[A-Za-z0-9][A-Za-z0-9._-]*$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "present"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "prototypeVersion",
+              "baselineRef",
+              "targetProfiles",
+              "overlayCatalog"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "not-provided"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "READY",
+        "BLOCKED",
+        "PENDING"
+      ]
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "next",
+        "status"
+      ],
+      "properties": {
+        "next": {
+          "enum": [
+            "dev-mvp",
+            "dev-refine",
+            "dev-discover",
+            "dev-doc",
+            "blocked"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

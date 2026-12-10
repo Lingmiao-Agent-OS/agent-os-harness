@@ -1,0 +1,49 @@
+{
+  "name": "context-mode",
+  "version": "1.0.169",
+  "private": true,
+  "type": "module",
+  "description": "AIB-owned embedded Context Mode MCP runtime; host configuration and upgrades belong to Doctor.",
+  "license": "Elastic-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mksglu/context-mode"
+  },
+  "exports": {
+    "./runtime": "./scripts/runtime.mjs"
+  },
+  "files": [
+    "start.mjs",
+    "server.bundle.mjs",
+    "cli.bundle.mjs",
+    "_win-no-window.mjs",
+    "scripts/runtime.mjs",
+    "scripts/install-lock.mjs",
+    "scripts/setup.mjs",
+    "runtime-manifest.json",
+    "package-lock.json",
+    "AIB-EMBEDDED.md",
+    "README.md",
+    "LICENSE",
+    "UPSTREAM-CREDITS.md"
+  ],
+  "scripts": {
+    "start": "node start.mjs",
+    "check": "node scripts/runtime.mjs --json",
+    "setup": "node scripts/setup.mjs --confirm --json"
+  },
+  "dependencies": {
+    "@mixmark-io/domino": "2.2.0",
+    "better-sqlite3": "12.6.2",
+    "turndown": "7.2.0",
+    "turndown-plugin-gfm": "1.0.2"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "aib": {
+    "distribution": "embedded",
+    "upstreamVersion": "1.0.169",
+    "patchVersion": 1
+  }
+}

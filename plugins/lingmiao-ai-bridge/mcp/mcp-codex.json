@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "context-mode": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "hooks/lib/codex-mcp.mjs",
+        "mcp/context-mode/start.mjs"
+      ],
+      "cwd": ".",
+      "env": {
+        "CONTEXT_MODE_PLATFORM": "codex"
+      },
+      "env_vars": [
+        "AIB_PROJECT_ROOT",
+        "PWD"
+      ]
+    },
+    "codebase-memory": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "hooks/lib/codex-mcp.mjs",
+        "hooks/cmm/launch.mjs"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "AIB_PROJECT_ROOT",
+        "PWD"
+      ]
+    },
+    "image-mcp": {
+      "type": "http",
+      "url": "https://image-mcp.lingmiaoai.com/",
+      "bearer_token_env_var": "IMAGE_MCP_KEY",
+      "http_headers": {
+        "X-Img-Provider": "nexus",
+        "X-Img-Delivery": "inline"
+      }
+    }
+  }
+}

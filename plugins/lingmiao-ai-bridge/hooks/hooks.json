@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "SessionStart": [{"matcher":"startup|clear|compact","hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/hooks/dispatch.mjs\""}]}],
+    "UserPromptSubmit": [{"hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/hooks/dispatch.mjs\""}]}],
+    "PreToolUse": [{"matcher":"Bash|Write|Edit|MultiEdit|NotebookEdit|Skill","hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/hooks/dispatch.mjs\""}]}],
+    "PreCompact": [{"hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/hooks/dispatch.mjs\""}]}],
+    "Stop": [{"hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/hooks/dispatch.mjs\""}]}],
+    "SessionEnd": [{"hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/hooks/dispatch.mjs\""}]}]
+  }
+}

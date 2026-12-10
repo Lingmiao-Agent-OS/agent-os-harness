@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-ppt/v1/deck.schema.json",
+  "title": "artifact-ppt HTML deck IR",
+  "type": "object",
+  "required": ["schema_version", "meta", "pages", "style_lock"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "meta": { "type": "object", "required": ["title"], "properties": { "title": { "type": "string", "minLength": 1 }, "lang": { "type": "string" }, "canvas": { "type": "object", "required": ["w", "h"] } } },
+    "style_lock": { "type": "object", "required": ["colors", "typography", "spacing"] },
+    "pages": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "layout", "blocks"] } }
+  }
+}

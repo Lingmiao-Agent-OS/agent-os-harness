@@ -1,0 +1,453 @@
+{
+  "version": "1.0",
+  "statuses": [
+    "PASS",
+    "FAIL",
+    "SKIPPED",
+    "NOT_RUN",
+    "BLOCKED"
+  ],
+  "docsImpact": [
+    "none",
+    "readme",
+    "changelog",
+    "adr",
+    "api",
+    "ops",
+    "security"
+  ],
+  "feature": {
+    "required": [
+      "featureRef",
+      "title",
+      "behavior",
+      "rules",
+      "states",
+      "permissions",
+      "exceptions",
+      "acceptance",
+      "docsImpact",
+      "contractVersion"
+    ],
+    "authority": "one Feature Spec per Feature",
+    "schema": "contracts/feature/feature.schema.json",
+    "validator": "contracts/feature/validate-feature.mjs"
+  },
+  "bug": {
+    "required": [
+      "bugRef",
+      "category",
+      "severity",
+      "symptom",
+      "environment",
+      "reproductionEvidence",
+      "minimalRepro",
+      "hypotheses",
+      "probes",
+      "rootCause",
+      "fixCommit",
+      "regressionEvidence",
+      "remainingRisk",
+      "contractVersion",
+      "statusAuthority",
+      "sourceCommit",
+      "createdAt",
+      "status"
+    ],
+    "authority": "Plane / Agent-OS owns formal Bug state",
+    "schema": "contracts/bug/bug-record.schema.json",
+    "validator": "contracts/bug/validate-bug-record.mjs",
+    "enhanced": {
+      "contract": "dev-debug/v2",
+      "legacy": "dev-debug/v1",
+      "required": [
+        "diagnosisProfile",
+        "profileReason",
+        "repositoryId",
+        "formalRef",
+        "candidateSha",
+        "originObservationRef",
+        "confirmedHypothesisId",
+        "regressionPairs",
+        "repairAttempts",
+        "attemptEvidence",
+        "architectureReviews",
+        "candidateEvidenceRefs",
+        "resumeAction",
+        "failureOwnership"
+      ],
+      "candidateGate": "contracts/delivery/validate-delivery.mjs",
+      "verifyGate": "contracts/evidence/validate-evidence.mjs",
+      "receiptChecks": "contracts/bug/debug-contract.mjs"
+    }
+  },
+  "mvp": {
+    "required": [
+      "mvpRef",
+      "title",
+      "contractVersion",
+      "blueprintRefs",
+      "runtime",
+      "moduleBoundaries",
+      "persistence",
+      "auth",
+      "tenantIsolation",
+      "api",
+      "health",
+      "firstLoop",
+      "deferred",
+      "verification"
+    ],
+    "authority": "durable MVP foundation plan and first real page-to-storage loop",
+    "schema": "skills/dev-mvp/schemas/mvp-contract.schema.json",
+    "validator": "skills/dev-mvp/scripts/validate-mvp-contract.mjs"
+  },
+  "projectContext": {
+    "required": [
+      "contractVersion",
+      "contextRef",
+      "contextPath",
+      "sourceCommit",
+      "worktreeId",
+      "implementationState",
+      "knowledgeState",
+      "lastVerifiedAt",
+      "sourceRefs",
+      "watchScopes",
+      "dirtyRefs"
+    ],
+    "legacyRequired": [
+      "sourceCommit",
+      "implementationState",
+      "knowledgeState",
+      "stack",
+      "buildMatrix",
+      "modules",
+      "integrations",
+      "glossary",
+      "risks",
+      "docCoverage",
+      "references"
+    ],
+    "contractVersion": "dev-doc/v2",
+    "authority": "Project Context Pack: canonical project-context.md, derived local project-context.json; references not a second fact store",
+    "validator": "skills/dev-doc/scripts/validate-project-context.mjs",
+    "schema": "contracts/documents/project-context.schema.json"
+  },
+  "task": {
+    "required": [
+      "taskRef",
+      "result",
+      "dependsOn",
+      "risk",
+      "acceptanceRef",
+      "executionMode",
+      "status"
+    ],
+    "authority": "one Tasks DAG per Feature"
+  },
+  "evidence": {
+    "required": [
+      "evidenceId",
+      "kind",
+      "commandOrUrl",
+      "status",
+      "observedAt",
+      "sourceRevision",
+      "artifacts"
+    ],
+    "schema": "contracts/evidence/evidence.schema.json",
+    "validator": "contracts/evidence/validate-evidence.mjs"
+  },
+  "reviewStatuses": [
+    "PASS",
+    "WAIVED",
+    "FAIL",
+    "BLOCKED",
+    "NOT_RUN"
+  ],
+  "contracts": {
+    "reviewRecord": {
+      "required": [
+        "contract",
+        "reviewId",
+        "scope",
+        "provider",
+        "rulesetVersion",
+        "sourceRevision",
+        "reviewableFiles",
+        "reviewedFiles",
+        "skippedFiles",
+        "findings",
+        "disposition",
+        "reviewRelation",
+        "result",
+        "next"
+      ],
+      "authority": "AIB review evidence; it does not own Feature, Bug, MVP or Task state",
+      "acceptedShipStatuses": [
+        "PASS",
+        "WAIVED"
+      ],
+      "schema": "contracts/review/review-record.schema.json",
+      "validator": "contracts/review/validate-review.mjs"
+    },
+    "taskDag": {
+      "required": [
+        "contract",
+        "tasksRef",
+        "featureRef",
+        "contractVersion",
+        "sourceRefs",
+        "statusAuthority",
+        "createdAt",
+        "tasks"
+      ],
+      "schema": "contracts/task/task-dag.schema.json",
+      "validator": "contracts/task/validate-task-dag.mjs",
+      "authority": "existing canonical contract; read-only validation does not own formal task state"
+    },
+    "deliveryRecord": {
+      "required": [
+        "contractVersion",
+        "shipRef",
+        "featureRef",
+        "bugRef",
+        "taskRefs",
+        "sourceCommit",
+        "reviewRef",
+        "reviewId",
+        "reviewResult",
+        "target",
+        "status",
+        "evidenceRefs",
+        "docsImpact",
+        "approval"
+      ],
+      "schema": "contracts/delivery/delivery-record.schema.json",
+      "validator": "contracts/delivery/validate-delivery.mjs",
+      "authority": "existing canonical contract; read-only validation does not own formal task state"
+    },
+    "blueprintSet": {
+      "required": [
+        "contractVersion",
+        "blueprintRef",
+        "sourceCommit",
+        "artifacts",
+        "prototype",
+        "status",
+        "handoff"
+      ],
+      "authority": "versioned blueprint-set manifest; Markdown documents remain the durable product authority",
+      "schema": "skills/dev-blueprint/schemas/blueprint-set.schema.json",
+      "validator": "skills/dev-blueprint/scripts/validate-blueprint-contract.mjs"
+    },
+    "docAudit": {
+      "required": [
+        "contractVersion",
+        "candidateId",
+        "baseSha",
+        "candidateSha",
+        "diffDigest",
+        "inventoryDigest",
+        "changedPaths",
+        "contextRef",
+        "depth",
+        "reason",
+        "status",
+        "reviewed",
+        "impacts",
+        "findings"
+      ],
+      "validator": "skills/dev-doc/scripts/validate-doc-impact.mjs",
+      "authority": "existing Delivery v2 record; read-only candidate-bound projection of documentation audit",
+      "schema": "contracts/documents/doc-audit.schema.json"
+    },
+    "projectContext": {
+      "required": [
+        "contractVersion",
+        "contextRef",
+        "contextPath",
+        "sourceCommit",
+        "worktreeId",
+        "implementationState",
+        "knowledgeState",
+        "lastVerifiedAt",
+        "sourceRefs",
+        "watchScopes",
+        "dirtyRefs"
+      ],
+      "schema": "contracts/documents/project-context.schema.json",
+      "validator": "skills/dev-doc/scripts/validate-project-context.mjs",
+      "authority": "Project Context Pack: canonical project-context.md, derived local project-context.json; references not a second fact store"
+    },
+    "imageArtifact": {
+      "contract": "artifact-draw/v2",
+      "required": [
+        "schemaVersion",
+        "artifactId",
+        "operation",
+        "intentClass",
+        "prompt",
+        "references",
+        "request",
+        "result",
+        "validation",
+        "status"
+      ],
+      "authority": "image generation and editing artifact receipt; caller owns project state and release authority",
+      "schema": "skills/artifact-draw/runtime/image-artifact.schema.json",
+      "validator": "skills/artifact-draw/runtime/validate-image-artifact.mjs",
+      "verificationBoundary": "read-only receipt mechanics; Provider execution, visual inspection, human approval and host acceptance remain separate evidence"
+    },
+    "componentLifecycle": {
+      "contract": "aib/component-lifecycle/v1",
+      "required": [
+        "contract",
+        "operationId",
+        "componentId",
+        "owner",
+        "scope",
+        "operation",
+        "operationStatus",
+        "verificationStatus",
+        "observedAt",
+        "source",
+        "candidate",
+        "before",
+        "after",
+        "rollback",
+        "concurrency",
+        "evidenceIds"
+      ],
+      "authority": "Harness-managed component lifecycle receipt; it does not own APP/CloudCLI components or release authority",
+      "schema": "contracts/component/component-lifecycle.schema.json",
+      "validator": "contracts/component/validate-component-lifecycle.mjs",
+      "statuses": {
+        "operation": [
+          "PLANNED",
+          "RUNNING",
+          "SUCCEEDED",
+          "FAILED",
+          "INTERRUPTED",
+          "NOT_RUN",
+          "BLOCKED"
+        ],
+        "verification": [
+          "PASS",
+          "FAIL",
+          "SKIPPED",
+          "NOT_RUN",
+          "BLOCKED"
+        ]
+      },
+      "boundary": "APP owns Claude Code/Codex installation and update entry; CloudCLI owns official CLI, services, runtimes and sessions"
+    },
+    "hostAdapter": {
+      "contract": "aib/host-adapter/v1",
+      "required": [
+        "contract",
+        "host",
+        "scope",
+        "source",
+        "observedAt",
+        "version",
+        "loadedState",
+        "capabilities",
+        "events",
+        "update",
+        "rollback",
+        "verificationStatus"
+      ],
+      "authority": "AIB readonly Host Adapter observation; APP, CloudCLI and host own execution state",
+      "schema": "contracts/host/host-adapter.schema.json",
+      "validator": "contracts/host/validate-host-adapter.mjs",
+      "verificationBoundary": "readonly observation and candidate binding; host installation, update, reload, MCP and rollback execution remain separate acceptance evidence"
+    },
+    "projectRuntimeRules": {
+      "contract": "aib/project-runtime-rules/v1",
+      "required": [
+        "contract",
+        "readOnly",
+        "owner",
+        "projectRoot",
+        "worktree",
+        "source",
+        "version",
+        "observedAt",
+        "status",
+        "hosts",
+        "commands",
+        "references",
+        "evidenceIds",
+        "digests"
+      ],
+      "authority": "Harness-maintained read-only projection of project runtime rules; it does not execute commands or own APP/CloudCLI state",
+      "schema": "contracts/project-runtime-rules/project-runtime-rules.schema.json",
+      "validator": "contracts/project-runtime-rules/validate-project-runtime-rules.mjs",
+      "boundary": "APP may display or edit through an explicit user action; CloudCLI/Agent may read and execute approved rules; Harness maintains source, digest and evidence"
+    }
+  },
+  "uiFidelity": {
+    "required": [
+      "contractVersion",
+      "prototypeVersion",
+      "targetProfiles",
+      "implementationRefs",
+      "fixtures",
+      "replay",
+      "overlayCatalog",
+      "visualEvidence",
+      "approval"
+    ],
+    "authority": "approved prototype-to-implementation UI and interaction mapping",
+    "schema": "contracts/ui/ui-fidelity.schema.json",
+    "validator": "contracts/ui/validate-ui-fidelity.mjs",
+    "replayPlan": "contracts/ui/prototype-replay.mjs",
+    "verificationBoundary": "mechanical contract and replay-plan checks; browser, mini-program host and human visual evidence remain dev-verify responsibilities"
+  },
+  "readonlyStatus": {
+    "contract": "aib/status/v1",
+    "required": [
+      "contract",
+      "readOnly",
+      "scope",
+      "source",
+      "sourceRevision",
+      "observedAt",
+      "verificationStatus",
+      "host",
+      "versions",
+      "capabilities",
+      "operations",
+      "events",
+      "diagnostics",
+      "evidenceIds",
+      "acceptanceRefs",
+      "digests"
+    ],
+    "authority": "Harness read-only projection; APP and CloudCLI may consume it but it cannot mutate host state or own formal task state",
+    "schema": "contracts/status/status.schema.json",
+    "validator": "contracts/status/validate-status.mjs",
+    "digest": "digests.contractDigest is the canonical SHA-256 of the status with that field removed",
+    "verificationBoundary": "Static and fixture validation does not prove real host, APP or CloudCLI execution"
+  },
+  "acceptance": {
+    "coreScenarios": {
+      "contract": "aib/core-scenarios/v1",
+      "profile": "d13.4-core",
+      "requiredScenarioIds": [
+        "doctor-lifecycle",
+        "component-upgrade-rollback",
+        "interrupted-resume",
+        "host-adapter-readonly",
+        "event-version-evidence-chain",
+        "ownership-boundary"
+      ],
+      "schema": "contracts/acceptance/core-scenarios.schema.json",
+      "validator": "contracts/acceptance/validate-core-scenarios.mjs",
+      "authority": "Existing verificationHandoff/evidence package; read-only D13.4 acceptance profile, not a second task or status authority",
+      "verificationBoundary": "Core scenarios are mandatory for D13.4 Review/Ship. Real host execution remains separate evidence and cannot be replaced by fixture or static validation."
+    }
+  }
+}
