@@ -9,17 +9,17 @@
 | 对外产品名称 | 灵妙 Agent Harness |
 | 内部代号 | 彩虹桥 |
 | 技术缩写与插件命名空间 | AIB / `aib` |
-| Git 仓库名称 | `lingmiao-marketplace`，作为安装源和历史路径保留 |
+| Git 仓库名称 | `agent-os-harness` |
 
 
 ## 快速开始
 
 ### 安装灵妙 Agent Harness
-Claude Code 和 Codex 仍通过官方 `plugin marketplace` 接口安装，仓库名称和地址保持为 `lingmiao-marketplace`。
+Claude Code 和 Codex 仍通过官方 `plugin marketplace` 接口安装，请先确认当前 Git 凭据可读取组织的私有仓库 `agent-os-harness`。
 
 
 ```bash
-/plugin marketplace add https://cnb.cool/lingmiaoai/lingmiao-marketplace.git
+/plugin marketplace add https://github.com/Lingmiao-Agent-OS/agent-os-harness.git
 ```
 
 ### 安装插件
@@ -91,7 +91,7 @@ node scripts/handoff.mjs --recover
 
 ## 仓库信息
 
-- 仓库地址：https://cnb.cool/lingmiaoai/lingmiao-marketplace.git
+- 仓库地址：https://github.com/Lingmiao-Agent-OS/agent-os-harness.git
 - 维护者：陈鸿斌 (chb@yundingyun.com)
 - 版本：3.0.4
 

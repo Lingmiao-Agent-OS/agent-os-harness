@@ -9,7 +9,7 @@
 | 对外产品名称 | 灵妙 Agent Harness |
 | 内部代号 | 彩虹桥 |
 | 技术缩写与插件命名空间 | AIB / `aib` |
-| Git 仓库名称 | `lingmiao-marketplace`，作为仓库标识保留 |
+| Git 仓库名称 | `agent-os-harness` |
 
 
 ## 阅读顺序

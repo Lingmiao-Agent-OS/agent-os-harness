@@ -19,7 +19,7 @@ Codex 使用官方仍支持的兼容 manifest 格式；本插件没有新增便�
 Codex 可用官方插件分发入口添加仓库：
 
 ```sh
-codex plugin marketplace add ripotala2024/lingmiao-marketplace --ref main
+codex plugin marketplace add Lingmiao-Agent-OS/agent-os-harness --ref main
 codex plugin marketplace list
 ```
 

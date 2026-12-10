@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-灵妙 Agent Harness（仓库为 `lingmiao-marketplace`）通过 AIB（`aib`，内部代号为彩虹桥）统一提供从创意到上线的智能体研发工具支持。
+灵妙 Agent Harness（仓库为 `agent-os-harness`）通过 AIB（`aib`，内部代号为彩虹桥）统一提供从创意到上线的智能体研发工具支持。
 
 ## 命名边界
 
@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 对外产品名称 | 灵妙 Agent Harness |
 | 内部代号 | 彩虹桥 |
 | 技术缩写与插件命名空间 | AIB / `aib` |
-| Git 仓库名称 | `lingmiao-marketplace`，保持不变 |
+| Git 仓库名称 | `agent-os-harness` |
 
 
 ## AIB 仓库的规范权威

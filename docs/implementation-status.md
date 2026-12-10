@@ -101,7 +101,7 @@ PR #68 已合并到 main。通用图片产物 v2、生成/编辑/合成/变体/�
 
 ## 已合并
 
-- main 已包含 ADR-0005/0006 的核心实施和归档清理，当前分支状态以 [main](https://github.com/ripotala2024/lingmiao-marketplace/tree/main) 为准。
+- main 已包含 ADR-0005/0006 的核心实施和归档清理，当前分支状态以 [main](https://github.com/Lingmiao-Agent-OS/agent-os-harness/tree/main) 为准。
 - ADR-0005 的平台底座、统一路由、handoff、Doctor、六事件 Node dispatcher、P0/P1/P2 规则和 Provider 归属已经进入 main。
 - ADR-0006 的原生 Skill 注册、来源记录和 Feature、Bug、MVP、文档边界已经进入 main。
 - Review 决策已经接入 `dev-build → dev-verify → dev-review → dev-ship`。Review Record 支持初次 Review、增量复审、PASS 和显式 WAIVED。

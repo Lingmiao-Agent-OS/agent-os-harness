@@ -9,7 +9,7 @@
 安装灵妙 Agent Harness 并启用 AIB 插件：
 
 ```text
-/plugin marketplace add https://github.com/ripotala2024/lingmiao-marketplace.git
+/plugin marketplace add https://github.com/Lingmiao-Agent-OS/agent-os-harness.git
 /plugin install aib@lingmiaoai
 ```
 
@@ -23,11 +23,11 @@
 
 ## 维护边界
 
-AIB 原生能力位于 `plugins/lingmiao-ai-bridge/` 的活动目录。旧 Skill、命令、Hook、第三方运行时、旧上游和维护材料已从 main 删除。完整快照保存在 `archive/main-before-archive-removal-2026-11-21` 分支，仅用于整体验收、来源核对和迁移诊断，不参与默认注册。
+AIB 原生能力位于 `plugins/lingmiao-ai-bridge/` 的活动目录。旧 Skill、命令、Hook、第三方运行时、旧上游和维护材料已从 main 删除。旧仓库 ripotala2024/lingmiao-marketplace 的完整快照保存在 `archive/main-before-archive-removal-2026-11-21` 分支，仅用于整体验收、来源核对和迁移诊断，不参与默认注册。
 
 ## 仓库
 
-- GitHub: https://github.com/ripotala2024/lingmiao-marketplace
+- GitHub: https://github.com/Lingmiao-Agent-OS/agent-os-harness
 - 维护者: 陈鸿斌（chb@yundingyun.com）
 
 ## 许可证

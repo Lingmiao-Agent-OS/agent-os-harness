@@ -141,7 +141,7 @@ POST /api/providers/sessions/:id/handback
 
 - 本文状态为“已采纳、待实施”；已有 Doctor 能力按其原有 ADR 和实现证据记录，不能据此把本轮跨仓改造写成完成。
 - 旧 APP claude-mem 清退 [PR #20](https://github.com/ripotala2024/lingmiao/pull/20) 已关闭且未合并，旧分支已删除。它不再是本轮实施分支；后续从最新 main 建立符合本决策的新变更。
-- APP 本仓边界与旧计划取代关系见 [APP ADR-0001](https://github.com/ripotala2024/lingmiao/blob/main/docs/decisions/0001-thin-client-and-cloudcli.md)。
+- APP 本仓边界与旧计划取代关系见 [APP ADR-0001](https://github.com/ripotala2024/lingmiao/blob/a18bb2da4447fc890bace9c11aae9a4892ab6037/docs/decisions/0001-thin-client-and-cloudcli.md)。
 - CloudCLI 的来源证据、官方保护清单和退役粒度见 [CloudCLI ADR-0001](https://github.com/ripotala2024/cloud-cli/blob/main/docs/decisions/0001-retire-lingmiao-handoff-customization.md)。
 - Harness 实现进度统一在 [实施状态](../implementation-status.md) 跟踪；既有 [运行目录协议](../../plugins/lingmiao-ai-bridge/protocols/runtime-storage.md) 和 [决策路由](../../plugins/lingmiao-ai-bridge/protocols/decision-tree.md) 继续有效。
 - 两个宿主 CLI 的平台安装/更新路径与必要前置、Harness 首次加载入口、Doctor 自适应处理的验证方式、参数读取/生效契约、嵌入模式、旧 APP 兼容窗口，以及定制链路分阶段隐藏还是直接清退，尚待具体实施设计。不得在未验证时写成已有接口或既定部署结果。

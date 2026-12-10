@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/ripotala2024/lingmiao-marketplace/blob/main/plugins/lingmiao-ai-bridge/schemas/blueprint-set.schema.json",
+  "$id": "https://github.com/Lingmiao-Agent-OS/agent-os-harness/blob/main/plugins/lingmiao-ai-bridge/skills/dev-blueprint/schemas/blueprint-set.schema.json",
   "title": "AIB Blueprint Set Contract",
   "description": "Versioned manifest binding the four durable blueprint artifacts to source provenance, prototype handoff and the next route.",
   "type": "object",

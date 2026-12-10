@@ -20,7 +20,7 @@
 | 中央 REST 接入 | PR #26 增加 `OCTOP_MEMORY_PROTOCOL=rest`、API URL/token 和 capture、recall、save、get 适配，保留 MCP；最终合并及测试结果以 [实施状态](../implementation-status.md) 为准 | 未取得真实项目 token 的客户端与部署服务读写证据，不能把 mock 当作跨端成功 |
 | 客户端自动化验证 | 当前证据路径为 `tests/aib-core/octop-memory.test.mjs`、`octop-memory-rest.test.mjs` 和 `octop-installer.test.mjs`；覆盖 MCP/REST 契约、数值重复计数、异常回执保留队列、协议凭据隔离、项目边界、脱敏及 Codex 安装配置保真 | 真正的服务端模型提炼、客户端离线恢复、多人共享和质量/成本测量未验收 |
 | 网页历史导入 | `providers/octop-memory/import.html` 提供本地选择、预览和 MCP/mock 上传界面 | 页面仍直接调用 MCP `tools/call`，尚未接入 Agent-OS REST 的鉴权、导入任务创建、批量事件上传与持久任务查询；PR #26 的 Node 客户端适配不覆盖此页面 |
-| 独立服务 | infra [PR #10](https://github.com/ripotala2024/agent-os-infra/pull/10)、[PR #11](https://github.com/ripotala2024/agent-os-infra/pull/11) 已合并；[部署记录](https://github.com/ripotala2024/agent-os-infra/blob/main/docs/deployments/octop-memory.md) 记载 REST、项目隔离、导入任务与重启持久化的合成验证 | 当前仓库记录仍注明真实模型未配置；本次只核对记录，未重新探测或配置服务器 |
+| 独立服务 | infra [PR #10](https://github.com/Lingmiao-Agent-OS/agent-os-infra/pull/10)、[PR #11](https://github.com/Lingmiao-Agent-OS/agent-os-infra/pull/11) 已合并；[部署记录](https://github.com/Lingmiao-Agent-OS/agent-os-infra/blob/main/docs/deployments/octop-memory.md) 记载 REST、项目隔离、导入任务与重启持久化的合成验证 | 当前仓库记录仍注明真实模型未配置；本次只核对记录，未重新探测或配置服务器 |
 | lingmiao App | [PR #20](https://github.com/ripotala2024/lingmiao/pull/20) 已于 2026-11-22 关闭且未合并，旧分支已删除；后续实施按 [ADR-0010](0010-thin-app-and-cloudcli-boundaries.md) 重新规划 | App 清退、配套版本发布、混合版本升级与回退未完成，不随 Marketplace 的 PR 合并或旧 PR 关闭自动完成 |
 
 以下 2026-11-20 的版本锚点、旧路径和 PR #2 结果保留为历史依据。当前入口、Provider 归属和验收状态以本节、[客户端契约](../memory/octop-memory-client.md) 及 [实施状态](../implementation-status.md) 为准。
@@ -29,7 +29,7 @@
 
 - [灵妙 Agent Harness PR #2](https://github.com/ripotala2024/lingmiao-marketplace/pull/2) 已合并中央记忆 hooks、客户端、历史导入静态页和旧 claude-mem 插件资源退出；测试为 mock/单元测试，真实服务端联调、历史导入及权限验收尚未完成。
 - 历史追踪曾记录 [lingmiao App PR #20](https://github.com/ripotala2024/lingmiao/pull/20) 为 **open、未合并**；当前已关闭未合并，以上方 2026-11-22 复核表为准，不能把旧 App 界面清理记为已完成。
-- [agent-os-infra PR #10](https://github.com/ripotala2024/agent-os-infra/pull/10)、[PR #11](https://github.com/ripotala2024/agent-os-infra/pull/11) 已合并：独立 `octop-memory==1.0.5` REST 宿主已部署在测试机，公网健康检查、合成事件、save/search/recall、项目 403 隔离、幂等、导入任务及重启持久化有运维记录；**真实模型参数尚未配置，extract 返回明确 failure_reason**。依据：[部署记录](https://github.com/ripotala2024/agent-os-infra/blob/main/docs/deployments/octop-memory.md)、[测试环境状态](https://github.com/ripotala2024/agent-os-infra/blob/main/docs/environments/test-octop-status.md)（均为已记录的测试结果，非本次实时探测）。
+- [agent-os-infra PR #10](https://github.com/Lingmiao-Agent-OS/agent-os-infra/pull/10)、[PR #11](https://github.com/Lingmiao-Agent-OS/agent-os-infra/pull/11) 已合并：独立 `octop-memory==1.0.5` REST 宿主已部署在测试机，公网健康检查、合成事件、save/search/recall、项目 403 隔离、幂等、导入任务及重启持久化有运维记录；**真实模型参数尚未配置，extract 返回明确 failure_reason**。依据：[部署记录](https://github.com/Lingmiao-Agent-OS/agent-os-infra/blob/main/docs/deployments/octop-memory.md)、[测试环境状态](https://github.com/Lingmiao-Agent-OS/agent-os-infra/blob/main/docs/environments/test-octop-status.md)（均为已记录的测试结果，非本次实时探测）。
 - 实施下一步和整体顺序见 [0000 总路线图](0000-harness-optimization-roadmap.md)。
 
 ## 1. 问题与目标
@@ -325,7 +325,7 @@ Claude Code/Codex 在成员电脑运行时，扫描该电脑的历史；在 Clou
 
 2026-11-20 对 App 主分支的核对表明，“记忆管理”入口会调用本机服务启动命令，页面包含版本徽章、落后提示、重启按钮与 worker Web UI 的 iframe；设置中的初始化步骤及 aib 更新流程也存在记忆依赖修复和 worker 重启逻辑。[入口][R23]、[页面挂载][R24]、[管理面板][R25]、[初始化流程][R29]
 
-以下路径均相对 `ripotala2024/lingmiao` 仓库根目录，属于后续联动实施清单：
+以下路径均相对旧版 `ripotala2024/lingmiao` 的备份分支 `backup/legacy-main-2026-12-08` 根目录，属于后续联动实施清单：
 
 | 范围 | 已核实的位置 | 退出要求 |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 - 状态：BASELINE
 - 日期：2026-11-27
-- 上位设计：`ripotala2024/lingmiao` PR #21、ADR-0002、implementation-roadmap
+- 上位设计：`Lingmiao-Agent-OS/agent-os-apps` PR #21、ADR-0002、implementation-roadmap
 - 适用范围：灵妙 Agent Harness、灵妙 APP、CloudCLI 的跨仓协作
 - 相关决策：ADR-0010、ADR-0011、ADR-0013、ADR-0014、ADR-0018、ADR-0019、ADR-0020、ADR-0021、ADR-0022
 

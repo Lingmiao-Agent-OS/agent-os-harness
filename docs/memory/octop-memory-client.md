@@ -70,7 +70,7 @@ REST 调用映射如下：
 | recall | `GET /v1/projects/{project_id}/recall?q=...` |
 | get | `GET /v1/projects/{project_id}/get?path=...` |
 
-capture 的确认契约已核对 [Agent-OS REST 宿主源码（固定版本 c66b5e9）](https://github.com/ripotala2024/agent-os-infra/blob/c66b5e9df3b8beae96b8fdec64950d8b97a8e2e7/compose/dev/octop-memory-host/app.py)：必须返回 HTTP 202、非空 `job_id`、`status: queued`，以及非负整数 `accepted` 和 `duplicates`，两者之和等于提交事件数。它们是数量，不是事件 ID 列表。客户端只有在整批得到持久入队或重复确认后才移出本地失败队列；返回的 `accepted` 只统计新接收事件。无效 JSON、错误状态或不完整确认会保留队列供后续重试。
+capture 的确认契约已核对 [Agent-OS REST 宿主源码（固定版本 c66b5e9）](https://github.com/Lingmiao-Agent-OS/agent-os-infra/blob/c66b5e9df3b8beae96b8fdec64950d8b97a8e2e7/compose/dev/octop-memory-host/app.py)：必须返回 HTTP 202、非空 `job_id`、`status: queued`，以及非负整数 `accepted` 和 `duplicates`，两者之和等于提交事件数。它们是数量，不是事件 ID 列表。客户端只有在整批得到持久入队或重复确认后才移出本地失败队列；返回的 `accepted` 只统计新接收事件。无效 JSON、错误状态或不完整确认会保留队列供后续重试。
 
 上传作业可通过服务端 `GET /v1/jobs/{job_id}` 查询。capture 入队不代表提炼完成，LLM extract 是另一个显式任务，本客户端不会因为上传成功就报告模型提炼成功。
 
@@ -147,6 +147,6 @@ capture 的确认契约已核对 [Agent-OS REST 宿主源码（固定版本 c66b
 
 ## 真实联调状态
 
-2026-11-22：仓库的 MCP/REST mock 测试覆盖上传、重复批次、重试和队列恢复、错误确认、凭据选择、项目请求及召回/save/get。既有 [服务端部署记录](https://github.com/ripotala2024/agent-os-infra/blob/main/docs/deployments/octop-memory.md) 记载独立引擎 1.0.5 的公网健康检查和合成 API 验证；它不是本次客户端真实联调证据。
+2026-11-22：仓库的 MCP/REST mock 测试覆盖上传、重复批次、重试和队列恢复、错误确认、凭据选择、项目请求及召回/save/get。既有 [服务端部署记录](https://github.com/Lingmiao-Agent-OS/agent-os-infra/blob/main/docs/deployments/octop-memory.md) 记载独立引擎 1.0.5 的公网健康检查和合成 API 验证；它不是本次客户端真实联调证据。
 
 真实项目 token 的 capture、recall、save、get、项目授权隔离和 Claude Code/Codex 跨端链路仍需单独验收。真实模型提炼、浏览器 REST 历史导入、生产 CORS、历史与增量衔接也没有因 mock 测试通过而完成。
