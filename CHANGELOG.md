@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [3.0.5] - 2026-12-12
+
+### Changed
+
+- 公开 GitHub 插件市场支持 Claude Code 和 Codex 匿名首次安装；CloudCLI 负责宿主安装、更新和原生配置，Harness 提供只读 Doctor 契约。
+
+### Fixed
+
+- Doctor 在管理式浏览器检查中显式启动受管 Chromium，不再误依赖系统 Chrome；页面标题匹配、独立会话关闭、数据清理与临时目录删除均成功才报告 PASS。兼容新版 Chromium 缓存布局。
+- 增加五项浏览器故障注入测试。CNB Linux 匿名安装、92 项定向回归、实际 Chromium 页面与清理通过；macOS、Windows 和认证 Agent 会话仍待实机验收。
+
 ## [3.0.4] - 2026-11-27
 
 ### Added

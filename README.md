@@ -15,17 +15,24 @@
 ## 快速开始
 
 ### 安装灵妙 Agent Harness
-Claude Code 和 Codex 仍通过官方 `plugin marketplace` 接口安装，请先确认当前 Git 凭据可读取组织的私有仓库 `agent-os-harness`。
+插件市场已公开，可通过 HTTPS 匿名获取。
 
+**Claude Code**
+
+在 Claude Code 会话中依次运行以下命令。
 
 ```bash
 /plugin marketplace add https://github.com/Lingmiao-Agent-OS/agent-os-harness.git
+/plugin install aib@lingmiaoai
 ```
 
-### 安装插件
+**Codex**
+
+在终端中运行以下命令。
 
 ```bash
-/plugin install aib@lingmiaoai
+codex plugin marketplace add https://github.com/Lingmiao-Agent-OS/agent-os-harness.git
+codex plugin add aib@lingmiaoai
 ```
 
 ### 使用统一入口

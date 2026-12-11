@@ -81,17 +81,25 @@ function probeCliPage(cli, env) {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'aib-browser-probe-'));
   const title = 'AIB browser check';
   const run = (args, timeout = commandTimeout) => spawnSync(cli, [`-s=${session}`, ...args], {
-    cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    cwd, env: { ...env, PLAYWRIGHT_MCP_BROWSER: browserName }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
     timeout, windowsHide: true, shell: false,
   });
+  const succeeded = (result) => !result.error && result.status === 0;
+  let loaded = false;
+  let cleaned = true;
   try {
     const open = run(['open', `data:text/html,<title>${title}</title><h1>${title}</h1>`, '--idle-timeout=10000'], 30_000);
-    return open.status === 0 && open.stdout?.split(/\r?\n/).includes(`- Page Title: ${title}`) ? 'PASS' : 'FAIL';
+    loaded = succeeded(open) && Boolean(open.stdout?.split(/\r?\n/).includes(`- Page Title: ${title}`));
+  } catch {
+    loaded = false;
   } finally {
-    run(['close']);
-    run(['delete-data']);
-    fs.rmSync(cwd, { recursive: true, force: true });
+    // Attempt both cleanup steps even when a prior command fails.
+    for (const command of ['close', 'delete-data']) {
+      try { if (!succeeded(run([command]))) cleaned = false; } catch { cleaned = false; }
+    }
+    try { fs.rmSync(cwd, { recursive: true, force: true }); } catch { cleaned = false; }
   }
+  return loaded && cleaned ? 'PASS' : 'FAIL';
 }
 
 function browserInstallCommands({ platform = process.platform, container = false, cli = null, projectPackage = null, mode = 'managed' } = {}) {
@@ -178,13 +186,13 @@ export async function inspectBrowser({ context, env = process.env, probe = false
   const launchProbe = launch && plan.cli ? probeCliPage(plan.cli, env) : 'NOT_RUN';
   const inspected = { ...base, playwrightVersion: plan.playwright?.version || null, cliVersion: cliVersion.version, browserPath: executablePath, browserVersion: binaryVersion.version, probe: launch ? launchProbe : binaryVersion.status, launchProbe };
   if (launchProbe === 'FAIL') {
-    return { ...inspected, status: 'FAIL', reason: 'Playwright CLI could not load the isolated page.' };
+    return { ...inspected, status: 'FAIL', reason: 'Playwright CLI could not load the isolated page or complete session cleanup.' };
   }
   if (launch && launchProbe === 'NOT_RUN') {
     return { ...inspected, status: 'NOT_RUN', reason: 'The installed Playwright package has no standalone Playwright CLI session to verify.' };
   }
   return { ...inspected, status: 'PASS', ok: true, reason: launch
-    ? 'Playwright CLI loaded the isolated page.'
+    ? 'Playwright CLI loaded the isolated page and completed session cleanup.'
     : 'Playwright CLI and Chromium binary are present. No runtime download was attempted.' };
 }
 
