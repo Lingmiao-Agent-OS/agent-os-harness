@@ -257,7 +257,7 @@ test('browser diagnostics block on a missing Playwright runtime and expose an ex
 test('browser install plans are explicit and platform-aware without downloading during inspection', (t) => {
   const f = fixture(t);
   put(path.join(f.root, 'node_modules', 'playwright', 'package.json'), JSON.stringify({ name: 'playwright', version: '1.56.0' }));
-  const linux = browserInstallPlan({ context: f.context, env: { ...f.env, AIB_PLATFORM: 'linux', AIB_CONTAINER: '1' } });
+  const linux = browserInstallPlan({ context: f.context, env: { ...f.env, AIB_PLATFORM: 'linux', AIB_CONTAINER: '1', AIB_PLAYWRIGHT_CLI: '/missing/playwright-cli' } });
   assert.equal(linux.primary.command, 'npx');
   assert.deepEqual(linux.primary.args.slice(-4), ['cli', 'install-browser', 'chromium', '--with-deps']);
   const mac = browserInstallPlan({ context: f.context, env: { ...f.env, AIB_PLATFORM: 'darwin', AIB_PLAYWRIGHT_CLI: '/missing/playwright-cli' } });

@@ -262,7 +262,7 @@ export async function manageComponent({ context, component, operation = 'check',
   if (!optional.includes(component)) return { ...common, status: 'blocked', error: true, reason: 'Unknown component.' };
   if (operation === 'check') {
     let inspection;
-    if (component === 'browser') inspection = await inspectBrowser({ context, env, probe: true });
+    if (component === 'browser') inspection = await inspectBrowser({ context, env, probe: true, launch: true });
     else if (component === 'cnb-cli') inspection = inspectCnbCli({ root: context.root, env, probe: true });
     else if (component === 'context-mode') inspection = await inspectContextMode({ pluginRoot: context.pluginRoot, probeNative: true, probeMcp: true, env });
     else if (component === 'ocr') inspection = inspectOCR({ root: context.root, env, probe: true, dataDir: context.dataDir });

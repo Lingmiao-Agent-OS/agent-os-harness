@@ -5,7 +5,7 @@
 // 安全默认：所有有副作用的子命令默认 DRY-RUN，加 --execute 才真正执行。
 //
 // 已核实的关键事实（勿凭记忆改动）：
-//   - 版本文件单处：plugins/lingmiao-ai-bridge/.claude-plugin/plugin.json
+//   - 版本权威：Claude plugin.json；发版同步 Claude、Codex、Cursor 与 marketplace.json
 //   - 版本号规则：patch<99 递增；patch==99 进位 minor 并归零 patch
 //   - git 远程：origin(cnb) / github / deploy(cnb 生产)。无 mirror。
 //   - CHANGELOG.md 顶部为最新版本段落（## [版本] - 日期），notify 读回作钉钉正文
@@ -23,6 +23,7 @@ import crypto from "node:crypto";
 const SKILL_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(SKILL_DIR, "../../..");
 const PLUGIN_JSON = join(ROOT, "plugins/lingmiao-ai-bridge/.claude-plugin/plugin.json");
+const NATIVE_PLUGIN_JSONS = [PLUGIN_JSON, ...["codex", "cursor"].map(host => join(ROOT, "plugins/lingmiao-ai-bridge", `.${host}-plugin/plugin.json`))];
 const MARKETPLACE_JSON = join(ROOT, ".claude-plugin/marketplace.json");
 const CHANGELOG = join(ROOT, "CHANGELOG.md");
 const RELEASE_NOTES = join(SKILL_DIR, "release-notes.md");
@@ -92,9 +93,11 @@ function cmdBump(v) {
     return;
   }
   act(`写 plugin.json version=${v}`);
-  const pkg = JSON.parse(readFileSync(PLUGIN_JSON, "utf8"));
-  pkg.version = v;
-  writeFileSync(PLUGIN_JSON, JSON.stringify(pkg, null, 2) + "\n");
+  const manifests = NATIVE_PLUGIN_JSONS.map(file => ({ file, pkg: JSON.parse(readFileSync(file, "utf8")) }));
+  for (const { file, pkg } of manifests) {
+    pkg.version = v;
+    writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
+  }
   act("同步 marketplace.json 的市场和 aib 条目版本");
   writeMarketplaceVersion(v);
   act("CHANGELOG 顶部插入骨架段落");

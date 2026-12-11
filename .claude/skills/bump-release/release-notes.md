@@ -3,6 +3,12 @@
 > 本文件是**面向客户**的发布说明，只写用户能感知的功能与修复；内部工具链（sync-*/bump-release/hook 注册/guard/标志同步等）不写入此处。
 > 钉钉对客通知从本文件顶部段落取文，与内部 CHANGELOG.md 分离维护。
 
+## 灵妙 Agent Harness v3.0.5
+
+- Claude Code 与 Codex 可从新的公开 GitHub 插件市场匿名安装 AIB。
+- Doctor 能实际打开受管 Chromium 页面并验证会话清理，修复未安装系统 Chrome 时的启动失败。
+- Linux 云端安装和浏览器验证已完成；macOS、Windows 真机和认证会话仍待验证。
+
 ## 灵妙 Agent Harness v3.0.4
 
 - **从一个入口开始，也能接着上次做。** `/aib:go` 根据当前项目和已有进度给出下一步。换会话时可用 `/aib:handoff --recover --list` 先查看候选；恢复不会覆盖已有执行检查点。

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -53,9 +54,16 @@ function browserCandidates(cache, platform) {
   try { entries = fs.readdirSync(cache, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name.startsWith('chromium-')); } catch { return candidates; }
   for (const entry of entries) {
     const root = path.join(cache, entry.name);
-    if (platform === 'darwin') candidates.push(path.join(root, 'chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'));
-    else if (platform === 'win32') candidates.push(path.join(root, 'chrome-win', 'chrome.exe'));
-    else candidates.push(path.join(root, 'chrome-linux', 'chrome'));
+    if (platform === 'darwin') {
+      candidates.push(path.join(root, 'chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'));
+      for (const arch of ['arm64', 'x64']) {
+        candidates.push(path.join(root, `chrome-mac-${arch}`, 'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'));
+      }
+    } else if (platform === 'win32') {
+      candidates.push(...['chrome-win', 'chrome-win64', 'chrome-win32'].map((directory) => path.join(root, directory, 'chrome.exe')));
+    } else {
+      candidates.push(...['chrome-linux', 'chrome-linux64'].map((directory) => path.join(root, directory, 'chrome')));
+    }
   }
   return candidates;
 }
@@ -66,6 +74,32 @@ function runVersion(command, args, cwd, env) {
   if (result.error || result.status !== 0) return { status: 'FAIL', version: null, reason: result.error?.code || `exit_${result.status}` };
   const text = `${result.stdout || ''}\n${result.stderr || ''}`.trim();
   return { status: 'PASS', version: text.match(/\d+(?:\.\d+){1,3}/)?.[0] || text.slice(0, 80) || 'unknown' };
+}
+
+function probeCliPage(cli, env) {
+  const session = `aib-doctor-${randomUUID()}`;
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'aib-browser-probe-'));
+  const title = 'AIB browser check';
+  const run = (args, timeout = commandTimeout) => spawnSync(cli, [`-s=${session}`, ...args], {
+    cwd, env: { ...env, PLAYWRIGHT_MCP_BROWSER: browserName }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    timeout, windowsHide: true, shell: false,
+  });
+  const succeeded = (result) => !result.error && result.status === 0;
+  let loaded = false;
+  let cleaned = true;
+  try {
+    const open = run(['open', `data:text/html,<title>${title}</title><h1>${title}</h1>`, '--idle-timeout=10000'], 30_000);
+    loaded = succeeded(open) && Boolean(open.stdout?.split(/\r?\n/).includes(`- Page Title: ${title}`));
+  } catch {
+    loaded = false;
+  } finally {
+    // Attempt both cleanup steps even when a prior command fails.
+    for (const command of ['close', 'delete-data']) {
+      try { if (!succeeded(run([command]))) cleaned = false; } catch { cleaned = false; }
+    }
+    try { fs.rmSync(cwd, { recursive: true, force: true }); } catch { cleaned = false; }
+  }
+  return loaded && cleaned ? 'PASS' : 'FAIL';
 }
 
 function browserInstallCommands({ platform = process.platform, container = false, cli = null, projectPackage = null, mode = 'managed' } = {}) {
@@ -109,7 +143,7 @@ export function browserInstallPlan({ context, env = process.env, mode = env.AIB_
   };
 }
 
-export async function inspectBrowser({ context, env = process.env, probe = false } = {}) {
+export async function inspectBrowser({ context, env = process.env, probe = false, launch = false } = {}) {
   const plan = browserInstallPlan({ context, env });
   const root = resolveProjectRoot({ root: context?.root, env });
   const mode = plan.mode;
@@ -149,7 +183,17 @@ export async function inspectBrowser({ context, env = process.env, probe = false
       ? 'Run the --with-deps command or use the locked Playwright Linux image.'
       : 'Use the platform-specific Playwright browser installation command.',
   };
-  return { ...base, status: 'PASS', ok: true, playwrightVersion: plan.playwright?.version || null, cliVersion: cliVersion.version, browserPath: executablePath, browserVersion: binaryVersion.version, probe: probe ? 'PASS' : 'NOT_RUN', reason: 'Playwright CLI and Chromium binary are present. No runtime download was attempted.' };
+  const launchProbe = launch && plan.cli ? probeCliPage(plan.cli, env) : 'NOT_RUN';
+  const inspected = { ...base, playwrightVersion: plan.playwright?.version || null, cliVersion: cliVersion.version, browserPath: executablePath, browserVersion: binaryVersion.version, probe: launch ? launchProbe : binaryVersion.status, launchProbe };
+  if (launchProbe === 'FAIL') {
+    return { ...inspected, status: 'FAIL', reason: 'Playwright CLI could not load the isolated page or complete session cleanup.' };
+  }
+  if (launch && launchProbe === 'NOT_RUN') {
+    return { ...inspected, status: 'NOT_RUN', reason: 'The installed Playwright package has no standalone Playwright CLI session to verify.' };
+  }
+  return { ...inspected, status: 'PASS', ok: true, reason: launch
+    ? 'Playwright CLI loaded the isolated page and completed session cleanup.'
+    : 'Playwright CLI and Chromium binary are present. No runtime download was attempted.' };
 }
 
 export async function executeBrowserInstall({ context, env = process.env, mode = env.AIB_BROWSER_MODE || 'managed' } = {}) {
@@ -173,7 +217,7 @@ export async function executeBrowserInstall({ context, env = process.env, mode =
   const install = run(plan.primary, plan);
   if (install.status) return install;
   executed = true;
-  const inspection = await inspectBrowser({ context, env, probe: true });
+  const inspection = await inspectBrowser({ context, env, probe: true, launch: true });
   return { status: inspection.ok ? 'PASS' : 'BLOCKED', error: !inspection.ok, changed: inspection.ok, executed, exitCode: 0, plan, command: plan.primary, inspection, reason: inspection.ok ? 'Explicit browser installation completed and verification passed.' : 'Installer completed but browser verification is still blocked. Check the reported fix command.' };
 }
 
