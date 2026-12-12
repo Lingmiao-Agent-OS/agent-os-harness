@@ -118,11 +118,13 @@ dev-build → dev-verify → dev-review → dev-ship
 
 ## 六、Bug 专项入口
 
+CloudCLI 已绑定的禅道派发按 [工单协议](../skills/dev-debug/references/zentao.md) 处理。该工单的指派、备注和流转由禅道管理，研发验证规则不变。普通未绑定事项仍沿用原有约定。
+
 ~~~text
 dev-debug → dev-build → dev-verify → dev-review → dev-ship
 ~~~
 
-`dev-debug` 处理已确认的缺陷、回归、CI 或构建失败、浏览器验收失败、线上异常和性能问题。它产生 Bug Record、执行 checkpoint 和诊断证据，正式 Bug 状态仍由 Plane / Agent-OS 管理。
+`dev-debug` 处理已确认的缺陷、回归、CI 或构建失败、浏览器验收失败、线上异常和性能问题。它产生 Bug Record、执行 checkpoint 和诊断证据，未绑定禅道的正式 Bug 状态仍由 Plane / Agent-OS 管理。
 
 简单错误可以直接修复并记录跳过诊断阶段的理由。间歇性、线上、安全和数据问题需要保留观测证据，必要时先做最小缓解。
 

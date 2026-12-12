@@ -83,7 +83,18 @@ export function debugV2Errors(bug, validateEvidenceRecord) {
   if (!['introduced','pre-existing','external','unknown'].includes(bug.failureOwnership)) errors.push('failure ownership required');
   if ((['production','performance','migration','concurrency','intermittent','security','data','partial-failure','timeout'].includes(bug.category) ||
        ['high','critical'].includes(bug.severity)) && bug.diagnosisProfile !== 'strict') errors.push('high-risk diagnosis requires strict profile');
-  if (bug.formalRef !== null && (!obj(bug.formalRef) || !['Plane','Agent-OS'].includes(bug.formalRef.system) || !text(bug.formalRef.id))) errors.push('formalRef requires observed Plane/Agent-OS identity or null');
+  if (bug.formalRef?.system === 'ZenTao') {
+    const ref = bug.formalRef;
+    if (!obj(ref) || ref.contract !== 'zentao/v1' || ref.kind !== 'bug'
+        || !text(ref.id) || !/^[1-9]\d{0,11}$/.test(ref.id)
+        || !text(ref.site) || !/^[a-f0-9]{12}$/.test(ref.site)
+        || !Number.isSafeInteger(ref.project) || ref.project < 1
+        || !text(ref.run) || !/^[a-f0-9]{24}$/.test(ref.run)
+        || bug.bugRef !== 'zentao:' + ref.site + ':bug:' + ref.id
+        || Object.keys(ref).some(k => !['system','contract','site','kind','project','id','run'].includes(k))) {
+      errors.push('formalRef: invalid scoped ZenTao Bug reference');
+    }
+  } else if (bug.formalRef !== null && (!obj(bug.formalRef) || !['Plane','Agent-OS'].includes(bug.formalRef.system) || !text(bug.formalRef.id))) errors.push('formalRef requires observed Plane/Agent-OS identity or null');
   if (bug.formalRef === null && (bug.planeRef != null || bug.agentOsRef != null)) errors.push('formal Bug reference must not be discarded');
   if (bug.formalRef && ((bug.planeRef !== undefined && (bug.formalRef.system !== 'Plane' || bug.planeRef !== bug.formalRef.id)) ||
       (bug.agentOsRef !== undefined && (bug.formalRef.system !== 'Agent-OS' || bug.agentOsRef !== bug.formalRef.id)))) errors.push('formal Bug identity conflicts');

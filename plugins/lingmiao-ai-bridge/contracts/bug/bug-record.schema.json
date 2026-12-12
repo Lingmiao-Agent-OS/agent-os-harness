@@ -103,7 +103,10 @@
       ]
     },
     "statusAuthority": {
-      "const": "Plane / Agent-OS"
+      "enum": [
+        "Plane / Agent-OS",
+        "ZenTao"
+      ]
     },
     "sourceCommit": {
       "type": "string",
@@ -233,6 +236,83 @@
           "resumeAction",
           "failureOwnership"
         ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "formalRef"
+        ],
+        "properties": {
+          "formalRef": {
+            "type": "object",
+            "required": [
+              "system"
+            ],
+            "properties": {
+              "system": {
+                "const": "ZenTao"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "contractVersion": {
+            "const": "dev-debug/v2"
+          },
+          "statusAuthority": {
+            "const": "ZenTao"
+          },
+          "formalRef": {
+            "type": "object",
+            "required": [
+              "system",
+              "contract",
+              "site",
+              "kind",
+              "project",
+              "id",
+              "run"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "system": {
+                "const": "ZenTao"
+              },
+              "kind": {
+                "const": "bug"
+              },
+              "contract": {
+                "const": "zentao/v1"
+              },
+              "site": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{12}$"
+              },
+              "project": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "run": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{24}$"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,11}$"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "statusAuthority": {
+            "const": "Plane / Agent-OS"
+          }
+        }
       }
     }
   ]
