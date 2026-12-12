@@ -22,6 +22,11 @@ result in one Bug Record with replayable evidence. It covers application bugs,
 regressions, CI and build failures, browser behavior, production incidents,
 integration failures, and performance regressions.
 
+For a CloudCLI ZenTao dispatch, first load [ZenTao work items](references/zentao.md).
+That specific binding selects ZenTao as the sole tracker for this Bug. All tracker
+references and authority defaults below apply to unbound work. Keep the full
+v2 evidence and review gates for both paths.
+
 Formal bug identity, assignment, workflow state, comments, and history remain in
 Plane / Agent-OS. This skill writes local records and evidence pointers. It
 never creates a second tracker or silently changes formal tracker state.
