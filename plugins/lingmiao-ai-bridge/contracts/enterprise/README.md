@@ -1,18 +1,33 @@
-# 企业 MCP 装配预览契约
+# 企业模型与 MCP 运行时装配
 
-候选状态：只读计划，不能作为正式配置 schema 或认证协议。依据 [Core PR #9](https://github.com/Lingmiao-Agent-OS/agent-os-core/pull/9)。
+依据 [Core PR #9](https://github.com/Lingmiao-Agent-OS/agent-os-core/pull/9)，CloudCLI 验证企业身份、运行实例、项目、有效授权、网关地址及宿主隔离后，调用 `enterprise-runtime.mjs`。Harness 生成本次启动的配置差异，不修改文件，不接收密钥，不负责授权或登录。原有 `enterprise-mcp-preview.mjs` 保留只读预览接口，不能单独启用企业连接。
 
-CloudCLI 负责验证企业身份、运行实例、有效授权和可信网关地址，再调用本模块构造 Claude Code/Codex 的原生 MCP 条目候选。Harness 不直接修改文件，不安装新插件，不注入真实凭证，不联系 Magpie。APP 不重复持有配置权威。
+```js
+import { CONTRACT, planEnterpriseRuntime } from './enterprise-runtime.mjs';
 
-- 仅接受由调用方独立核实的 HTTPS origin 及固定 Magpie hub 路径；拒绝自报地址、URL 凭证和查询参数。
-- 只接收最小预览 profile，不接收 Token、任意 Header、命令等。返回的环境变量名不是有效凭证。
-- 个人模式不启用；共享运行账号等未隔离环境禁止产生企业配置候选。
-- 同名现有 MCP 或未读到配置时阻塞，不覆盖用户设置；既有 Context Mode、codebase-memory、image-mcp、CNB Skill 不变。
-- 输出 `activation: NOT_VERIFIED`，不存在已应用、已登录或已授权的语义。
-
-验收：
-```sh
-node --test tests/aib-core/enterprise-mcp-preview.test.mjs
+const overlay = planEnterpriseRuntime({
+  mode: 'enterprise',
+  host: 'codex',
+  executionScope: 'isolated-session',
+  trustedOrigin: 'https://gateway.example.test',
+  existingServers: inspectedServers,
+  existingProviders: inspectedProviders,
+  profile: { contract: CONTRACT, model: authorizedModel, mcp: true }
+});
 ```
 
-正式实现前需联调 Console 可信配置来源、服务端身份/项目校验、密钥签发/撤销、隔离运行时、Claude Code/Codex 的认证变量及动态刷新行为、配置归属回执和幂等更新回滚。预览输出不得直接作为启动命令或生产配置使用。模型配置仍由既有 provider 管理，后续在同一授权契约下单独实现。
+- 仅接受 `agentos/enterprise-runtime/v1`。模型未授权时传 `model: null`，未授权 MCP 时传 `mcp: false`。网关使用独立核实的 HTTPS 源，配置不接受请求头、地址或命令。模型名称和 MCP 授权须取自服务端有效权限，网关仍需逐请求执行 ACL。
+- `personal` 返回 `skip`。企业模式遇到共享账号、配置读取失败、同名配置冲突、无可用授权等返回 `blocked`。调用方需中止本次企业启动，不得回退到共享凭证。
+- `ready` 表示可供宿主使用的差异已生成。CloudCLI 只合入本次启动所需字段，保留用户的 MCP、模型配置、Playwright、Context Mode、codebase-memory、CNB Skill 等。关闭该实例即丢弃覆盖层，每次重新装配都从原始配置开始。
+- `config` 是 Claude Code 的 MCP JSON 或 Codex 的 TOML 对象差异。`env` 只含非敏感环境变量。`credentialEnv` 给出模型与 MCP 各自的变量名，仅由受控运行环境向对应子进程注入独立短期凭证。不得写进配置、命令行、日志、聊天或父进程环境。
+- CloudCLI 必须确认工作区配置、工具、子进程及其他用户不能读取、转发或覆盖凭证，清除冲突的个人认证，拒绝未经验证的运行环境。运行身份标识 `local-user` 或 `isolated-session` 本身不能证明隔离。环境变量不会随外部凭证更新自动刷新。撤权、退出或续期时须由调用方终止旧会话并按最新授权重建，服务端同步使旧凭证失效。
+
+## 验收
+
+```sh
+node --test tests/aib-core/enterprise*.test.mjs
+# 另需 PATH 中有 openssl、claude 和 codex
+node --test tests/aib-core/fixtures/enterprise-native.mjs
+```
+
+独立验收使用临时 HOME、回环 HTTPS 服务和模拟凭证。Claude Code 实测模型请求、MCP 初始化和工具列表的分离认证，Codex 只检查原生配置解析。测试专用 Claude 进程禁用其他工具，避免外部连接。实际部署仍需验证旧工具共存、真实 Magpie、员工与项目隔离、续期、长连接撤销和子进程防泄漏。
