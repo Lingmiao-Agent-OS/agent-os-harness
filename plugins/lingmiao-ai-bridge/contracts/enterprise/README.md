@@ -30,4 +30,16 @@ node --test tests/aib-core/enterprise*.test.mjs
 node --test tests/aib-core/fixtures/enterprise-native.mjs
 ```
 
-独立验收使用临时 HOME、回环 HTTPS 服务和模拟凭证。Claude Code 实测模型请求、MCP 初始化和工具列表的分离认证，Codex 只检查原生配置解析。测试专用 Claude 进程禁用其他工具，避免外部连接。实际部署仍需验证旧工具共存、真实 Magpie、员工与项目隔离、续期、长连接撤销和子进程防泄漏。
+独立验收使用临时 HOME、回环 HTTPS 服务和模拟凭证。Claude Code 实测模型请求、MCP 初始化和工具列表的分离认证，其中的 Codex 检查覆盖原生配置解析。测试专用 Claude 进程禁用其他工具，避免外部连接。实际部署仍需验证旧工具共存、真实 Magpie、员工与项目隔离、续期、长连接撤销和子进程防泄漏。
+
+### 可选的 Codex 请求回归
+
+在仓库根目录运行以下命令。需要 Node.js 20 或以上、OpenSSL 3 和 `codex-cli 0.172.0-alpha.2`。此测试使用实验性 app-server 协议，版本不匹配时会在启动会话前失败。
+
+```sh
+node --test tests/aib-core/fixtures/enterprise-codex.mjs
+```
+
+每个用例使用独立的临时 HOME、CODEX_HOME、测试 CA 和两枚随机凭证。只启动只读、无工作区访问的临时会话，禁用模型供应方回退。回环 HTTPS 服务只接受对应用途的凭证。正向检查 Responses 流式回复、MCP 初始化、工具发现和模拟调用。交换凭证时两个端点均应拒绝，工具不可见且模型请求返回 403。测试同时扫描请求正文与子进程输出，结束时清理临时目录。
+
+这是单独运行的本地验证，常规 CI 无需安装 Codex 或连接外部模型。带工作区的完整会话、真实 Magpie 和员工身份隔离仍需另行验收。
