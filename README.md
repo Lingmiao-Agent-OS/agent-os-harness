@@ -100,7 +100,7 @@ node scripts/handoff.mjs --recover
 
 - 仓库地址：https://github.com/Lingmiao-Agent-OS/agent-os-harness.git
 - 维护者：chb@yundingyun.com
-- 版本：3.0.4
+- 版本：3.0.6
 
 ## 许可证
 

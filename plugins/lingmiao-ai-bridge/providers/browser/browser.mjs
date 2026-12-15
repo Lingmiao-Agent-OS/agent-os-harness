@@ -78,6 +78,12 @@ function runVersion(command, args, cwd, env) {
   return { status: 'PASS', version: text.match(/\d+(?:\.\d+){1,3}/)?.[0] || text.slice(0, 80) || 'unknown' };
 }
 
+function runBrowserVersion(file, cwd, env, platform) {
+  if (platform !== 'win32' || process.platform !== 'win32') return runVersion(file, ['--version'], cwd, env);
+  // Read PE metadata, rather than starting a Windows GUI browser during Doctor.
+  return runVersion('powershell.exe', ['-NoProfile','-NonInteractive','-Command','[System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:AIB_BROWSER_VERSION_FILE).ProductVersion'], cwd, { ...env, AIB_BROWSER_VERSION_FILE: file });
+}
+
 function probeCliPage(cli, env) {
   const session = `aib-doctor-${randomUUID()}`;
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'aib-browser-probe-'));
@@ -184,7 +190,7 @@ export async function inspectBrowser({ context, env = process.env, probe = false
   let firstDetected = null;
   for (const file of candidates) {
     try { if (!fs.statSync(file).isFile()) continue; } catch { continue; }
-    const detected = runVersion(file, ['--version'], root, env);
+    const detected = runBrowserVersion(file, root, env, plan.platform);
     if (!firstDetected) firstDetected = { browserPath: file, browserVersion: detected.version, binaryVersionStatus: detected.status };
     if (detected.status !== 'PASS' || compareBrowserVersions(detected.version, requirement.version) !== 0) continue;
     executablePath = file;

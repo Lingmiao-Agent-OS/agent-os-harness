@@ -58,6 +58,10 @@ test('fake Playwright CLI proves deterministic capture ordering; semantic observ
   const script = `#!/usr/bin/env node\nimport fs from 'node:fs';\nconst args=process.argv.slice(2);\nfs.appendFileSync(process.env.AIB_FAKE_LOG, JSON.stringify(args)+'\\n');\nif(args[0]==='--version'){ console.log('playwright-cli 1.2.3'); process.exit(0);}\nconst file=args.find(value=>value.startsWith('--filename='))?.slice(11);\nif(args[0]==='snapshot' && file) fs.writeFileSync(file, '- document\\n');\nif(args[0]==='screenshot' && file) fs.writeFileSync(file, 'PNG');\nif(args[0]==='console') console.log('0 messages');\nif(args[0]==='requests') console.log('0 requests');\n`;
   fs.writeFileSync(fakeCli, script, { mode: 0o755 });
   fs.writeFileSync(fakeBrowser, '#!/bin/sh\nprintf "Chromium 1.2.3\\n"\n', { mode: 0o755 });
+  const core = path.join(root, 'node_modules', 'playwright-core');
+  fs.mkdirSync(core, { recursive: true });
+  fs.writeFileSync(path.join(core,'package.json'), JSON.stringify({ name:'playwright-core', version:'1.0.0' }));
+  fs.writeFileSync(path.join(core,'browsers.json'), JSON.stringify({ browsers:[{ name:'chromium', revision:'100', browserVersion:'1.2.3' }] }));
   try {
     const env = { ...process.env, AIB_PROJECT_ROOT: root, AIB_PLAYWRIGHT_CLI: fakeCli, AIB_PLAYWRIGHT_BROWSER_EXECUTABLE: fakeBrowser, AIB_FAKE_LOG: log };
     const captured = await runVisualEvidence({ candidate: SHA, html, root, env, viewports: 'mobile=390x844' });
