@@ -46,7 +46,9 @@ export function validateBugRecord(value, { originIndex } = {}) {
   for (const key of schema.required) if (!Object.hasOwn(value, key)) errors.push(`${key}: required`);
   for (const key of ['bugRef', 'symptom', 'minimalRepro']) if (!nonempty(value[key])) errors.push(`${key}: required nonempty string`);
   if (!['dev-debug/v1','dev-debug/v2'].includes(value.contractVersion)) errors.push('contractVersion: expected dev-debug/v1 or v2');
-  if (value.statusAuthority !== 'Plane / Agent-OS') errors.push('statusAuthority: expected Plane / Agent-OS');
+  const zentao = value.formalRef?.system === 'ZenTao';
+  if (zentao && value.contractVersion !== 'dev-debug/v2') errors.push('ZenTao requires dev-debug/v2');
+  if (value.statusAuthority !== (zentao ? 'ZenTao' : 'Plane / Agent-OS')) errors.push('statusAuthority: expected matching formal tracker');
   if (!schema.properties.category.enum.includes(value.category) || (value.contractVersion === 'dev-debug/v1' && ['migration','concurrency','intermittent','security','data','timeout','partial-failure'].includes(value.category))) errors.push('category: unsupported category');
   if (!schema.properties.severity.enum.includes(value.severity)) errors.push('severity: unsupported severity');
   if (!statuses.has(value.status)) errors.push('status: unsupported evidence snapshot');

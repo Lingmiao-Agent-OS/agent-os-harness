@@ -36,6 +36,7 @@ const inventory = {
     "record-examples.md",
     "diagnostic-probes.md",
     "specialized-observations.md",
+    "zentao.md",
     "immutable-v2-receipts.md",
     "memory-closure.md"
   ],

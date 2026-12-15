@@ -183,3 +183,17 @@ test('Verify CLI consumes canonical Bug digest and current candidate without cir
   i.verificationHandoff.contracts.bugDigest='b'.repeat(64);fs.writeFileSync(indexPath,JSON.stringify(i));
   result=run();assert.equal(result.status,1,result.stdout+result.stderr);assert.match(result.stdout,/current Bug Record/);
 });
+
+test('ZenTao binding is explicit, scoped, and cannot bypass v2 regression evidence', () => {
+  const record = fixture();
+  record.formalRef = {system:'ZenTao',contract:'zentao/v1',kind:'bug',id:'42',site:'abcdef123456',project:9,run:'a'.repeat(24)};
+  record.bugRef = 'zentao:abcdef123456:bug:42';
+  record.statusAuthority = 'ZenTao';
+  const result = validateBugRecord(record);
+  assert.equal(result.status, 'PASS', result.errors.join(','));
+  for (const change of [{statusAuthority:'Plane / Agent-OS'},{contractVersion:'dev-debug/v1'},
+    {bugRef:'BUG-1'}, {formalRef:{...record.formalRef,token:'forbidden'}},
+    {formalRef:{...record.formalRef,run:''}},{regressionEvidence:[]}]) {
+    assert.equal(validateBugRecord({...record,...change}).status, 'BLOCKED');
+  }
+});
