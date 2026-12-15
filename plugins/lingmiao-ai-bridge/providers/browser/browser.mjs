@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { resolveChromiumRequirement, compareBrowserVersions } from './browser-version.mjs';
 import { resolveProjectRoot, runtimePath } from '../../scripts/lib/project-storage.mjs';
 
 const browserName = 'chromium';
@@ -52,11 +53,12 @@ function browserCandidates(cache, platform) {
   const candidates = [];
   let entries = [];
   try { entries = fs.readdirSync(cache, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name.startsWith('chromium-')); } catch { return candidates; }
+  entries.sort((a, b) => b.name.localeCompare(a.name, 'en', { numeric: true }));
   for (const entry of entries) {
     const root = path.join(cache, entry.name);
     if (platform === 'darwin') {
       candidates.push(path.join(root, 'chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'));
-      for (const arch of ['arm64', 'x64']) {
+      for (const arch of process.arch === 'arm64' ? ['arm64', 'x64'] : ['x64', 'arm64']) {
         candidates.push(path.join(root, `chrome-mac-${arch}`, 'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'));
       }
     } else if (platform === 'win32') {
@@ -163,28 +165,37 @@ export async function inspectBrowser({ context, env = process.env, probe = false
   if (!plan.playwright && !plan.cli) return { ...base, status: 'BLOCKED', reason: 'Neither a project Playwright package nor playwright-cli is installed.', packageRequired: true, packageInstall: plan.bootstrap };
   const runner = plan.cli ? { command: plan.cli, args: ['--version'] } : { command: executable(env.AIB_NPX || 'npx', env, plan.platform), args: ['--no-install', 'playwright', '--version'] };
   const cliVersion = runVersion(runner.command, runner.args, root, env);
-  const candidates = [env.AIB_PLAYWRIGHT_BROWSER_EXECUTABLE, ...browserCandidates(plan.cachePath, plan.platform)].filter(Boolean).map((file) => path.resolve(file));
-  const executablePath = candidates.find((file) => { try { return fs.statSync(file).isFile(); } catch { return false; } }) || null;
-  if (!runner.command) return { ...base, status: 'BLOCKED', playwrightVersion: plan.playwright?.version || null, cliVersion: 'NOT_INSTALLED', reason: 'Neither playwright-cli nor an executable project npx command is available.', fix: plan.fix };
-  if (cliVersion.status !== 'PASS') return { ...base, status: 'BLOCKED', playwrightVersion: plan.playwright?.version || null, cliVersion: cliVersion.version, reason: 'Playwright CLI could not report a version.', fix: plan.fix };
-  if (!executablePath) return { ...base, status: 'BLOCKED', playwrightVersion: plan.playwright?.version || null, cliVersion: cliVersion.version, reason: `Chromium binary is missing from ${plan.cachePath}. No runtime download was attempted.`, fix: plan.primary.display };
-  const binaryVersion = probe ? runVersion(executablePath, ['--version'], root, env) : { status: 'NOT_RUN', version: null };
-  if (probe && binaryVersion.status !== 'PASS') return {
-    ...base,
-    status: 'BLOCKED',
-    playwrightVersion: plan.playwright?.version || null,
-    cliVersion: cliVersion.version,
-    browserPath: executablePath,
-    browserVersion: binaryVersion.version,
-    probe: 'FAIL',
-    reason: 'Chromium binary exists but could not execute. System dependencies may be missing.',
-    fix: plan.primary.display,
-    systemDependencies: plan.platform === 'linux'
-      ? 'Run the --with-deps command or use the locked Playwright Linux image.'
-      : 'Use the platform-specific Playwright browser installation command.',
-  };
+  if (!runner.command || cliVersion.status !== 'PASS') return { ...base, status: 'BLOCKED', cliVersion: cliVersion.version, reason: 'Playwright CLI could not report a version.', fix: plan.fix };
+  const requirement = resolveChromiumRequirement([plan.cli, plan.playwright?.manifest]);
+  const upgradeCommand = 'Update the resolved Playwright CLI/package via its original installation channel, then ' + plan.primary.display;
+  const requiredBrowserVersion = requirement?.version || null;
+  const requiredBrowserRevision = requirement?.revision || null;
+  const minimumBrowserVersion = env.AIB_CHROMIUM_MIN_VERSION || null;
+  const policy = { requiredBrowserVersion, requiredBrowserRevision, minimumBrowserVersion, upgradeCommand };
+  if (!requirement) return { ...base, ...policy, status: 'BLOCKED', cliVersion: cliVersion.version, reason: 'Cannot resolve the installed Playwright driver browser version requirement. Update/repair the CLI package.', fix: upgradeCommand };
+  if (minimumBrowserVersion && (compareBrowserVersions(requirement.version, minimumBrowserVersion) === null || compareBrowserVersions(requirement.version, minimumBrowserVersion) < 0)) {
+    return { ...base, ...policy, status: 'BLOCKED', cliVersion: cliVersion.version, reason: 'The Playwright driver Chromium version is below the configured minimum or the minimum is invalid.', fix: upgradeCommand, updateRequired: true };
+  }
+  const explicit = env.AIB_PLAYWRIGHT_BROWSER_EXECUTABLE;
+  const rawCandidates = explicit ? [explicit] : [requirement.executablePath, ...browserCandidates(plan.cachePath, plan.platform)];
+  const candidates = [...new Set(rawCandidates.filter(Boolean).filter(file => path.isAbsolute(file)))];
+  let executablePath = null;
+  let binaryVersion = null;
+  let firstDetected = null;
+  for (const file of candidates) {
+    try { if (!fs.statSync(file).isFile()) continue; } catch { continue; }
+    const detected = runVersion(file, ['--version'], root, env);
+    if (!firstDetected) firstDetected = { browserPath: file, browserVersion: detected.version, binaryVersionStatus: detected.status };
+    if (detected.status !== 'PASS' || compareBrowserVersions(detected.version, requirement.version) !== 0) continue;
+    executablePath = file;
+    binaryVersion = detected;
+    break;
+  }
+  if (!executablePath) return { ...base, ...policy, ...firstDetected, status: 'BLOCKED', cliVersion: cliVersion.version,
+    reason: firstDetected ? `Chromium ${firstDetected.browserVersion || 'unknown'} does not meet Playwright-required ${requirement.version} (revision ${requirement.revision}).` : `Required Chromium ${requirement.version} is missing from ${plan.cachePath}. No runtime download was attempted.`,
+    updateRequired: true, fix: explicit ? 'Remove or correct AIB_PLAYWRIGHT_BROWSER_EXECUTABLE; ' + plan.primary.display : plan.primary.display };
   const launchProbe = launch && plan.cli ? probeCliPage(plan.cli, env) : 'NOT_RUN';
-  const inspected = { ...base, playwrightVersion: plan.playwright?.version || null, cliVersion: cliVersion.version, browserPath: executablePath, browserVersion: binaryVersion.version, probe: launch ? launchProbe : binaryVersion.status, launchProbe };
+  const inspected = { ...base, ...policy, versionStatus: 'MATCHED', updateRequired: false, playwrightVersion: plan.playwright?.version || null, cliVersion: cliVersion.version, browserPath: executablePath, browserVersion: binaryVersion.version, probe: launch ? launchProbe : binaryVersion.status, launchProbe };
   if (launchProbe === 'FAIL') {
     return { ...inspected, status: 'FAIL', reason: 'Playwright CLI could not load the isolated page or complete session cleanup.' };
   }
@@ -199,8 +210,14 @@ export async function inspectBrowser({ context, env = process.env, probe = false
 export async function executeBrowserInstall({ context, env = process.env, mode = env.AIB_BROWSER_MODE || 'managed' } = {}) {
   let plan = browserInstallPlan({ context, env, mode });
   if (mode === 'cdp' || mode === 'electron') return { status: 'BLOCKED', error: true, changed: false, executed: false, reason: 'Remote browser modes are configured by the host, not installed by Doctor.', plan };
+  const current = await inspectBrowser({ context, env, probe: true, launch: false });
+  if (current.ok) {
+    const verified = await inspectBrowser({ context, env, probe: true, launch: true });
+    if (verified.ok) return { status: 'PASS', error: false, changed: false, executed: false, plan, inspection: verified, reason: 'Matching Chromium runtime already installed; no download needed.' };
+  }
+  if (current.minimumBrowserVersion && current.requiredBrowserVersion && (compareBrowserVersions(current.requiredBrowserVersion, current.minimumBrowserVersion) ?? -1) < 0) return { status: 'BLOCKED', error: true, changed: false, executed: false, plan, inspection: current, reason: current.reason };
   const run = (candidate, currentPlan) => {
-    const commandPath = executable(candidate.command, env, currentPlan.platform) || (candidate.command === 'npx' ? candidate.command : null);
+    const commandPath = (candidate.command === 'playwright-cli' ? currentPlan.cli : null) || executable(candidate.command, env, currentPlan.platform) || (candidate.command === 'npx' ? candidate.command : null);
     if (!commandPath) return { status: 'BLOCKED', error: true, changed: false, executed: false, reason: 'INSTALLER_NOT_FOUND', plan: currentPlan, command: candidate };
     const result = spawnSync(commandPath, candidate.args, { cwd: resolveProjectRoot({ root: context?.root, env }), env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 180_000, windowsHide: true, shell: false });
     if (result.error || result.status !== 0) return { status: 'FAIL', error: true, changed: false, executed: true, exitCode: result.status, reason: result.error?.code || `INSTALL_FAILED_${result.status}`, plan: currentPlan, command: candidate };

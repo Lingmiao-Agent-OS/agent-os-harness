@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { browserInstallPlan, inspectBrowser } from './browser.mjs';
 import { interactiveBrowserRecord } from './interactive-browser-runtime.mjs';
 
@@ -24,15 +23,7 @@ if (!plan.cli && !env.AIB_PLAYWRIGHT_CLI) {
   }
   plan = browserInstallPlan({ env });
 }
-// Prefer the exact revision that the resolved Playwright CLI uses. The Browser
-// provider remains responsible for fallback discovery and version probing.
-if (!env.AIB_PLAYWRIGHT_BROWSER_EXECUTABLE && plan.cli) {
-  try {
-    const playwright = createRequire(fs.realpathSync(plan.cli))('playwright');
-    const expected = playwright.chromium.executablePath();
-    if (path.isAbsolute(expected) && fs.statSync(expected).isFile()) env.AIB_PLAYWRIGHT_BROWSER_EXECUTABLE = expected;
-  } catch { /* Existing provider will discover available Chromium. */ }
-}
+// The managed provider discovers the installed driver's required Chromium version.
 const result = await inspectBrowser({ env, probe: true, launch: false });
 if (!result.ok || !result.browserPath || !result.browserVersion) {
   throw new Error(result.reason || 'Harness Chromium runtime unavailable');
