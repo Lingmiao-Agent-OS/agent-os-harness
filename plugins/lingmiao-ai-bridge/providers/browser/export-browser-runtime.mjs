@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { inspectBrowser } from '../providers/browser/browser.mjs';
-import { interactiveBrowserRecord } from './lib/interactive-browser-runtime.mjs';
+import { inspectBrowser } from './browser.mjs';
+import { interactiveBrowserRecord } from './interactive-browser-runtime.mjs';
 
 const result = await inspectBrowser({ env: { ...process.env, AIB_BROWSER_MODE: 'managed' }, probe: true, launch: false });
 if (!result.ok || !result.browserPath || !result.browserVersion) {

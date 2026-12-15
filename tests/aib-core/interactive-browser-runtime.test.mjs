@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { interactiveBrowserRecord } from '../../plugins/lingmiao-ai-bridge/scripts/lib/interactive-browser-runtime.mjs';
+import { interactiveBrowserRecord } from '../../plugins/lingmiao-ai-bridge/providers/browser/interactive-browser-runtime.mjs';
 const input = { executable: '/cache/chromium-abc/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', browserVersion: '145.0.0.0', platform: 'darwin', architecture: 'arm64', binaryArchitectures: ['arm64'] };
 test('record reports an existing full native executable, not a cache convention', () => {
   const data = interactiveBrowserRecord(input);
